@@ -91,6 +91,14 @@ export class Room {
       if (host) this.send(host, { type: "player-left", playerId: meta.id });
     }
     this.broadcastPresence();
+    if (!this.sockets.some((s) => s.readyState === WebSocket.OPEN)) {
+      await this.state.storage.setAlarm(Date.now() + 5 * 60 * 1000);
+    }
+  }
+
+  async alarm(): Promise<void> {
+    if (this.sockets.some((s) => s.readyState === WebSocket.OPEN)) return;
+    await this.state.storage.delete("hostKey");
   }
 
   async webSocketError(socket: WebSocket): Promise<void> {
@@ -101,6 +109,7 @@ export class Room {
     if (packet.role !== "host" && packet.role !== "player") {
       return this.send(socket, { type: "error", code: "BAD_ROLE" });
     }
+    await this.state.storage.deleteAlarm();
     const clients = this.sockets.filter((s) => s !== socket && s.readyState === WebSocket.OPEN);
     const host = clients.find((s) => ((s.deserializeAttachment() || {}) as Client).role === "host");
     let meta: Client;
