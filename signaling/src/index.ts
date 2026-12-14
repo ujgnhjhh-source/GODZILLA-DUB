@@ -64,8 +64,8 @@ export class Room {
     }
     const meta = (socket.deserializeAttachment() || {}) as Client;
     if (packet.type === "hello") return this.hello(socket, packet);
-    if (!meta.role || meta.role === ("pending" as Role)) {
-      return this.send(socket, { type: "error", code: "HELLO_REQUIRED" });
+    if (meta.role === "pending") {
+      return this.reject(socket, "HELLO_REQUIRED");
     }
     if (packet.type === "presence") return this.presence(socket);
     if (packet.type === "leave") return socket.close(1000, "left");
@@ -108,14 +108,14 @@ export class Room {
     if (packet.role !== "host" && packet.role !== "player") {
       return this.reject(socket, "BAD_ROLE");
     }
-    await this.state.storage.deleteAlarm();
     const clients = this.sockets.filter((s) => s !== socket && s.readyState === WebSocket.OPEN);
     const host = clients.find((s) => ((s.deserializeAttachment() || {}) as Client).role === "host");
     let meta: Client;
     if (packet.role === "host") {
       const saved = await this.state.storage.get<string>("hostKey");
-      if (host) return this.send(socket, { type: "error", code: "HOST_ALREADY_ONLINE" });
-      if (saved && packet.hostKey !== saved) return this.send(socket, { type: "error", code: "HOST_KEY_REQUIRED" });
+      if (host) return this.reject(socket, "HOST_ALREADY_ONLINE");
+      if (saved && packet.hostKey !== saved) return this.reject(socket, "HOST_KEY_REQUIRED");
+      await this.state.storage.deleteAlarm();
       const hostKey = saved || crypto.randomUUID() + crypto.randomUUID();
       await this.state.storage.put("hostKey", hostKey);
       meta = { role: "host", id: "host", name: "Host" };
@@ -125,7 +125,8 @@ export class Room {
     } else {
       if (!host) return this.reject(socket, "HOST_OFFLINE");
       const players = clients.filter((s) => ((s.deserializeAttachment() || {}) as Client).role === "player");
-      if (players.length >= MAX_PLAYERS) return this.send(socket, { type: "error", code: "ROOM_FULL" });
+      if (players.length >= MAX_PLAYERS) return this.reject(socket, "ROOM_FULL");
+      await this.state.storage.deleteAlarm();
       meta = { role: "player", id: (packet.id && /^[a-zA-Z0-9_-]{8,80}$/.test(packet.id) ? packet.id : crypto.randomUUID()), name: (packet.name || "Player").slice(0, 24) };
       socket.serializeAttachment(meta);
       this.send(socket, { type: "welcome", role: "player", id: meta.id });
@@ -149,7 +150,12 @@ export class Room {
     for (const socket of this.sockets) if (socket.readyState === WebSocket.OPEN) this.presence(socket);
   }
 
-  private reject(socket: WebSocket, code: string): void {\n    this.send(socket, { type: "error", code });\n    socket.close(1008, code);\n  }\n\n  private send(socket: WebSocket, value: unknown): void {
+  private reject(socket: WebSocket, code: string): void {
+    this.send(socket, { type: "error", code });
+    socket.close(1008, code);
+  }
+
+  private send(socket: WebSocket, value: unknown): void {
     if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value));
   }
 }
