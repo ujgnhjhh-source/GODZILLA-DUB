@@ -335,7 +335,7 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
 // The previous 2px input + scripted click was unreliable on Android. A real
 // label activates the associated native file input directly, without JS click().
 replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
-  ['        className="ed-native-file-input"\n        onChange={(e) => {',
+  ['        hidden\n        onChange={(e) => {',
    '        id="godzilla-scene-file"\n        className="ed-native-file-input"\n        onChange={(e) => {'],
   ['                <button\n                  type="button"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}\n                  disabled={loading}\n                  onClick={() => inputRef.current?.click()}',
    '                <label\n                  htmlFor="godzilla-scene-file"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}'],
