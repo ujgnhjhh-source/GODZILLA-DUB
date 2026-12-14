@@ -1,125 +1,71 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10111b">
-<title>GODZILLA DUB — Studio</title>
-<style>
-:root{color-scheme:dark;--bg:#10111b;--panel:#1c1e2b;--panel2:#252838;--line:#393d52;--lime:#caff4a;--muted:#aeb3c7;--red:#ff7777}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#38254c,var(--bg) 65%);color:#f8f8ff;font-family:system-ui,-apple-system,sans-serif;padding:16px;min-height:100vh}.app{max-width:1000px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:950;letter-spacing:1px}.brand b{color:var(--lime)}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}.hero{text-align:center;padding:18px 0 10px}.hero .dino{font-size:42px}.hero h1{font-size:clamp(30px,7vw,48px);margin:4px}.hero p,.muted{color:var(--muted);line-height:1.65}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}.step{background:#202231;border:1px solid var(--line);padding:12px;border-radius:14px;font-size:13px}.step b{display:block;color:var(--lime);margin-bottom:4px}.panel{background:#1b1d29ed;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 15px 35px #0002}.panel h2,.panel h3{margin:0 0 12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}input,select,button{font:inherit;border-radius:11px;padding:12px;border:1px solid var(--line);width:100%;background:#11131e;color:#fff}button{background:var(--lime);border:0;color:#141414;font-weight:850;cursor:pointer}button.secondary{background:#303448;color:#fff;border:1px solid #4a5069}button.danger{background:#582d36;color:#fff;border:1px solid #82404b}button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}.status{padding:11px 13px;background:#11131e;border:1px solid var(--line);border-radius:12px;color:#dce0ef;font-size:13px;line-height:1.6;margin-top:10px}.status.error{border-color:#844b4b;color:#ffc1c1}.players,.segments,.recordings{display:grid;gap:9px}.player,.segment,.recording{background:#242737;border:1px solid #3b4056;border-radius:13px;padding:12px}.player{display:flex;justify-content:space-between;gap:8px}.tag{font-size:11px;color:var(--lime)}video{width:100%;max-height:440px;background:#05060a;border-radius:14px;margin-top:10px}.segment{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}.segment small{display:block;color:var(--muted);margin-top:4px}.segment-actions{display:flex;gap:6px}.segment-actions button{width:auto;padding:8px 10px}.wave{height:5px;background:#42475d;border-radius:9px;margin-top:9px;overflow:hidden}.wave i{display:block;height:100%;background:var(--lime);width:0}.hint{font-size:12px;color:var(--muted);line-height:1.7}.big{font-size:24px;font-weight:900;color:var(--lime)}a{color:var(--lime)}.footer{text-align:center;color:#74798e;font-size:12px;padding:20px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{width:auto;flex:1}.tabs button.active{background:var(--lime);color:#111}.sourceLinks{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:12px}@media(max-width:650px){body{padding:10px}.steps{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}.segment{grid-template-columns:1fr}.segment-actions button{flex:1}}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GODZILLA DUB — دبلجها واضحك</title>
+    <meta
+      name="description"
+      content="لعبة دبلجة جماعية مجانية في المتصفح. اجمع أصحابك ووزّعوا الشخصيات وسجّلوا أصواتكم."
+    />
+    <link rel="canonical" href="https://ujgnhjhh-source.github.io/GODZILLA-DUB/" />
+    <meta name="theme-color" content="#2B2D42" />
 
-/* GODZILLA DUB studio rebuild */
-.studio-shell{padding:clamp(12px,2.4vw,24px);border-color:#596078;background:linear-gradient(155deg,#202334,#171925 72%);overflow:hidden}
-.studio-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-.studio-top h2{margin:0;font-size:clamp(20px,4vw,28px)}
-.studio-live{font-size:11px;color:var(--lime);border:1px solid #53652c;border-radius:99px;padding:6px 10px;white-space:nowrap}
-.studio-block{padding:18px 0;border-top:1px solid #393d52}
-.studio-block:first-of-type{border-top:0;padding-top:0}
-.studio-block h2{font-size:17px;margin:0 0 12px}
-.studio-block>p{margin-top:0}
-#video{display:block;width:100%;max-height:min(58vh,560px);aspect-ratio:16/9;object-fit:contain;background:#05060a;border:1px solid #41465e;border-radius:15px;margin:10px 0 12px}
-#segments{gap:8px}
-.segment{grid-template-columns:minmax(0,1fr) auto;transition:border-color .15s,background .15s}
-.segment.selected{border-color:var(--lime);background:#303a2b;box-shadow:inset 3px 0 var(--lime)}
-.segment small{font-variant-numeric:tabular-nums}
-.segment-actions{flex-wrap:wrap}
-.segment-actions button{font-size:12px;min-width:76px}
-.segment-actions button.listen-line{background:#39445b;color:#fff;border:1px solid #56627f}
-.segment-actions button.selected-line{background:var(--lime);color:#111}
-.studio-block #recordSegment{min-height:50px;font-size:16px}
-.studio-block #stopRecord{min-height:50px}
-.studio-block .recording{background:#202535}
-.studio-block .recording audio{display:block;margin-top:8px}
-#recordStatus,#videoStatus{font-size:13px}
-.studio-block .hint{margin:10px 0}
-.studio-block .sourceLinks{margin-top:12px}
-.studio-block .tabs{margin-top:0}
-@media(max-width:650px){
- .studio-shell{padding:12px}
- .studio-block{padding:14px 0}
- .segment{grid-template-columns:1fr}
- .segment-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
- .segment-actions button{width:100%;min-width:0;padding:9px 5px;font-size:11px}
- #video{max-height:48vh;aspect-ratio:16/9}
-}
+    <!-- Icons: drawn in public/favicon.svg. -->
+    <link rel="icon" href="/GODZILLA-DUB/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/GODZILLA-DUB/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/GODZILLA-DUB/apple-touch-icon.png" />
+    <link rel="manifest" href="/GODZILLA-DUB/site.webmanifest" />
 
-</style>
-</head>
-<body><main class="app">
-<header class="top"><div class="brand">🦖 GODZILLA <b>DUB STUDIO</b></div><div class="pill" id="connectionState">وضع فردي — جاهز</div></header>
-<section class="hero"><div class="dino">🎬🎙️🦖</div><h1>دبلج المشهد بطريقتك</h1><p>قسّم الفيديو إلى جمل، وزّع الأدوار، سجّل كل جملة، ثم شاهد الدبلجة مركّبة على الفيديو.</p></section>
-<div class="steps"><div class="step"><b>01 — الفيديو</b>ارفع مقطعاً أو استخدم رابطاً مباشراً</div><div class="step"><b>02 — التقسيم</b>حدد توقيت كل جملة وشخصيتها</div><div class="step"><b>03 — التسجيل</b>كل لاعب يسجل الجمل المخصصة له</div><div class="step"><b>04 — العرض</b>زامن الأصوات وشاهد النتيجة</div></div>
+    <!-- Link previews (iMessage, Discord, WhatsApp, Slack, Facebook, X). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GODZILLA DUB" />
+    <meta property="og:url" content="https://ujgnhjhh-source.github.io/GODZILLA-DUB/" />
+    <meta property="og:title" content="GODZILLA DUB — دبلجها واضحك" />
+    <meta
+      property="og:description"
+      content="A free party game for dubbing scenes with friends. Play it in your browser now! Peer-to-peer so all your dubs stay between you and your friends."
+    />
+    <meta property="og:image" content="https://ujgnhjhh-source.github.io/GODZILLA-DUB/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The dubbltake.io logo with a clapperboard: Grab friends and dub over your favorite clips!" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-<section class="panel" id="roomPanel"><h2>👥 الغرفة واللاعبون</h2><div class="row"><div class="field"><label>اسمك</label><input id="name" maxlength="18" placeholder="اسم اللاعب"></div><div class="field"><label>طريقة الدبلجة</label><select id="dubMode"><option value="solo">لاعب واحد — Solo</option><option value="duo">لاعبان — Duo</option><option value="group">مجموعة — حتى 8</option></select></div></div><div class="row"><button id="makeRoom">إنشاء غرفة</button><div><input id="roomCode" maxlength="6" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="secondary" id="joinRoom" style="margin-top:7px">انضمام</button></div></div><div class="players" id="players"></div><div class="status" id="roomStatus">تقدر تبدأ فردياً، أو تنشئ غرفة وترسل الرمز لأصحابك.</div></section>
-
-<section class="panel"><h2>🎞️ 1. اختر الفيديو</h2><div class="tabs"><button class="active" id="fileTab">ملف من الجهاز</button><button class="secondary" id="urlTab">رابط مباشر</button></div><div id="fileSource"><div class="field"><label>اختيار فيديو MP4 أو WebM</label><input id="videoFile" type="file" accept="video/mp4,video/webm,video/ogg,video/*"></div></div><div id="urlSource" class="hidden"><div class="field"><label>رابط مباشر لملف الفيديو</label><input id="videoUrl" type="url" dir="ltr" placeholder="https://example.com/clip.mp4"></div><button class="secondary" id="loadUrl">تحميل الرابط</button></div><video id="video" controls playsinline preload="metadata"></video><div class="row"><button class="secondary" id="playVideo">▶ تشغيل</button><button class="secondary" id="pauseVideo">⏸ إيقاف</button></div><div class="hint">أثناء التسجيل يمكنك سماع صوت الفيديو الأصلي من السماعات/سماعة الرأس لتقليد الجملة. التسجيل يحفظ صوت الميكروفون وحده. في العرض النهائي نخلط صوت الفيديو الأصلي مع الدبلجة.</div><div class="sourceLinks"><a target="_blank" rel="noopener" href="https://www.pexels.com/videos/">Pexels</a><a target="_blank" rel="noopener" href="https://pixabay.com/videos/">Pixabay</a><a target="_blank" rel="noopener" href="https://archive.org/details/movies">Internet Archive</a><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=funny+movie+scenes+clips">YouTube clips</a></div><div class="status" id="videoStatus">اختر ملفاً أو رابط MP4/WebM. صفحات مواقع الفيديو ليست روابط تشغيل مباشرة؛ نزّل المقطع ثم ارفعه.</div></section>
-
-<section class="panel"><h2>✂️ 2. قسّم الفيديو إلى جمل</h2><p class="muted">شغّل الفيديو، أوقفه عند بداية الجملة ونهايتها، ثم أضفها. يمكنك تعديل الأوقات لاحقاً.</p><div class="row"><div class="field"><label>بداية الجملة (ثانية)</label><input id="segStart" type="number" min="0" step="0.1" value="0"></div><div class="field"><label>نهاية الجملة (ثانية)</label><input id="segEnd" type="number" min="0.1" step="0.1" value="3"></div></div><div class="row"><div class="field"><label>اسم الشخصية / وصف الجملة</label><input id="segLabel" maxlength="60" placeholder="مثلاً: البطل — ماذا تفعل هنا؟"></div><div class="field"><label>المسؤول عن التسجيل</label><select id="segOwner"><option value="self">أنا</option><option value="any">أي لاعب</option></select></div></div><button id="addSegment">＋ إضافة الجملة إلى الجدول</button><div class="segments" id="segments" style="margin-top:12px"></div><div class="hint">لا توجد كتابة تلقائية للكلام ولا جمل جاهزة؛ أنت تحدد المقاطع وتكتب وصف الشخصية بنفسك.</div></section>
-
-<section class="panel"><h2>🎙️ 3. سجّل كل جملة</h2><div class="row"><button id="recordSegment">🔴 سجّل الجملة المحددة</button><button class="secondary" id="stopRecord" disabled>إيقاف التسجيل</button></div><div class="status" id="recordStatus">اختر جملة من الجدول ثم ابدأ التسجيل. الفيديو سيبدأ من توقيت بداية الجملة ويتوقف عند نهايتها.</div><div class="recordings" id="recordings" style="margin-top:12px"></div></section>
-
-<section class="panel"><h2>🎚️ 4. معاينة وتجميع الدبلجة</h2><div class="field"><label>مستوى صوت الفيديو الأصلي</label><input id="originalVolume" type="range" min="0" max="1" step="0.05" value="0.35"></div><div class="field"><label>مستوى أصوات الدبلجة</label><input id="dubVolume" type="range" min="0" max="2" step="0.05" value="1"></div><button id="previewDub">▶ معاينة الدبلجة مع الفيديو</button><button id="exportDub" style="margin-top:9px">⬇ إنشاء فيديو مدبلج (WebM)</button><div class="status" id="exportStatus">التصدير التجريبي يعمل من ملف فيديو محلي أو رابط يسمح بالمعالجة عبر المتصفح. روابط YouTube لا يمكن تصديرها كملف من داخل المشغل.</div><a id="downloadResult" class="hidden" download="godzilla-dub.webm">تحميل الفيديو النهائي</a></section>
-
-<section class="panel"><h2>🗳️ 5. التقييم</h2><div class="row"><button class="secondary" id="voteA">⭐ أداء اللاعب الأول</button><button class="secondary" id="voteB">⭐ أداء اللاعب الثاني</button></div><div class="status" id="voteStatus">التقييم يفتح بعد تجربة العرض النهائي. التصويت هنا محلي في هذه النسخة.</div></section>
-<footer class="footer">GODZILLA DUB • نسخة إعادة البناء — لا ترفع مقاطع لا تملك حق استخدامها.</footer>
-</main>
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id);
-const state={peer:null,host:false,code:'',conn:null,players:new Map(),maxPlayers:8,segments:[],recordings:new Map(),selected:null,recorder:null,chunks:[],stream:null,videoUrl:'',videoName:'',recording:false,mediaUrl:null,resultUrl:null,videoBlob:null,audioContext:null,audioSource:null,previewed:new Set(),previewAudio:[],transfer:new Map(),vote:{a:0,b:0}};
-const say=(id,msg,bad=false)=>{$(id).textContent=msg;$(id).classList.toggle('error',bad)};
-const video=$('video');
-const fmt=n=>{n=Math.max(0,Number(n)||0);return Math.floor(n/60)+':'+(n%60).toFixed(1).padStart(4,'0')};
-function renderPlayers(){const box=$('players');box.innerHTML='';state.players.forEach(p=>{const el=document.createElement('div');el.className='player';el.innerHTML='<strong></strong><span class="tag"></span>';el.querySelector('strong').textContent=p.name;el.querySelector('span').textContent=p.id===state.peer?.id?'المضيف':'متصل';box.append(el);});const owner=$('segOwner'),selected=owner.value;owner.innerHTML='<option value="self">أنا</option><option value="any">أي لاعب</option>';state.players.forEach((p,id)=>{if(id!==(state.peer?.id||'')){const op=document.createElement('option');op.value='player:'+id;op.textContent=p.name;owner.append(op);}});if([...owner.options].some(o=>o.value===selected))owner.value=selected;}
-function broadcast(data){if(state.host)state.players.forEach((p,id)=>{const c=p.conn;if(c&&c.open)c.send(data);});else if(state.conn?.open)state.conn.send(data);}
-function updateSegmentOwner(){const sel=$('segOwner');if(sel.value==='player2'&&!state.players.size)sel.value='self';}
-function renderSegments(){const box=$('segments');box.innerHTML='';state.segments.forEach((s,i)=>{const el=document.createElement('div');el.className='segment'+(state.selected===s.id?' selected':'');const info=document.createElement('div');const title=document.createElement('strong');title.textContent=(i+1)+'. '+s.label;const small=document.createElement('small');const assigned=state.players.get(s.ownerId)?.name||(s.ownerId==='local'?'أنا':s.owner==='any'?'أي لاعب':'غير متصل');small.textContent=fmt(s.start)+' — '+fmt(s.end)+' • '+assigned;info.append(title,small);const actions=document.createElement('div');actions.className='segment-actions';const listen=document.createElement('button');listen.className='listen-line';listen.textContent='▶ اسمع الأصل';listen.onclick=async()=>{state.selected=s.id;renderSegments();video.pause();state.linePreviewEnd=s.end;try{if(Math.abs(video.currentTime-s.start)>0.04){await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=s.start;});}await video.play();say('recordStatus','تشغيل الجملة الأصلية: '+s.label+' — اضغط «سجّل الجملة» عندما تكون جاهزاً.');}catch(e){say('recordStatus','تعذر تشغيل الجملة. اضغط تشغيل الفيديو أولاً.');}};const choose=document.createElement('button');choose.className=state.selected===s.id?'selected-line':'secondary';choose.textContent=state.selected===s.id?'محددة ✓':'اختيار';choose.onclick=()=>{state.selected=s.id;renderSegments();say('recordStatus','تم تحديد "'+s.label+'". اسمع الأصل أو سجّل الجملة.');};const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{state.segments=state.segments.filter(x=>x.id!==s.id);state.recordings.delete(s.id);if(state.selected===s.id)state.selected=null;renderSegments();renderRecordings();};actions.append(listen,choose,del);el.append(info,actions);box.append(el);});}
-function renderRecordings(){const box=$('recordings');box.innerHTML='';state.segments.forEach(s=>{const r=state.recordings.get(s.id);if(!r)return;const el=document.createElement('div');el.className='recording';const title=document.createElement('strong');title.textContent=s.label+' — '+(r.name||'تسجيل');const audio=document.createElement('audio');audio.controls=true;audio.src=URL.createObjectURL(r.blob);audio.style.width='100%';const redo=document.createElement('button');redo.className='secondary';redo.textContent='إعادة التسجيل';redo.style.marginTop='8px';redo.onclick=()=>{state.selected=s.id;renderSegments();say('recordStatus','الجملة محددة. اضغط تسجيل الجملة لإعادة المحاولة.');};el.append(title,audio,redo);box.append(el);});}
-function setVideo(url,name){if(state.mediaUrl&&state.mediaUrl!==url)URL.revokeObjectURL(state.mediaUrl);state.mediaUrl=url.startsWith('blob:')?url:null;state.videoUrl=url;state.videoName=name||'فيديو';video.crossOrigin='anonymous';video.src=url;video.load();say('videoStatus','تم تحميل '+state.videoName+'. انتظر ظهور مدة الفيديو قبل تقسيم الجمل.');}
-async function sendVideoFile(conn,file){if(!conn||!conn.open)return;if(file.size>30*1024*1024){say('videoStatus','الفيديو أكبر من حد المشاركة الحالي (30MB). استخدم رابطاً مباشراً أو اختر مقطعاً أصغر.',true);return;}const id='vf'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),size=48*1024,total=Math.ceil(file.size/size);conn.send({type:'videoMeta',id,name:file.name||'video',mime:file.type||'video/mp4',total,size:file.size});const buf=await file.arrayBuffer();for(let i=0;i<total;i++){conn.send({type:'videoChunk',id,index:i,chunk:buf.slice(i*size,Math.min(buf.byteLength,(i+1)*size))});await new Promise(resolve=>setTimeout(resolve,8));}conn.send({type:'videoDone',id});}
-function shareVideoFile(file){state.videoBlob=file;state.players.forEach(p=>{if(p.conn)sendVideoFile(p.conn,file);});}
-function handleVideoMessage(d){if(d.type==='videoMeta'){state.transfer.set(d.id,{name:d.name,mime:d.mime,total:d.total,size:d.size,chunks:new Array(d.total),received:0});say('videoStatus','يصل الفيديو من المضيف…');}else if(d.type==='videoChunk'){const t=state.transfer.get(d.id);if(t&&!t.chunks[d.index]){t.chunks[d.index]=d.chunk;t.received++;}}else if(d.type==='videoDone'){const t=state.transfer.get(d.id);if(t&&t.received===t.total){const blob=new Blob(t.chunks,{type:t.mime});state.videoBlob=blob;const url=URL.createObjectURL(blob);setVideo(url,t.name);say('videoStatus','وصل الفيديو من المضيف واكتمل تحميله.');state.transfer.delete(d.id);}else say('videoStatus','فشل اكتمال نقل الفيديو. أعد المحاولة أو استخدم رابطاً مباشراً.',true);}}
-$('fileTab').onclick=()=>{$('fileTab').classList.add('active');$('urlTab').classList.remove('active');$('fileSource').classList.remove('hidden');$('urlSource').classList.add('hidden');};
-$('urlTab').onclick=()=>{$('urlTab').classList.add('active');$('fileTab').classList.remove('active');$('urlSource').classList.remove('hidden');$('fileSource').classList.add('hidden');};
-$('videoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('video/')){say('videoStatus','الملف المختار ليس فيديو.',true);return;}const localUrl=URL.createObjectURL(f);setVideo(localUrl,f.name);state.videoBlob=f;if(state.host)shareVideoFile(f);else if(state.conn?.open)say('videoStatus','في الغرفة، المضيف هو من يشارك الفيديو مع الجميع.');};
-$('loadUrl').onclick=()=>{const u=$('videoUrl').value.trim();if(!/^https?:\/\//i.test(u)){say('videoStatus','أدخل رابطاً يبدأ بـ https:// أو http://',true);return;}setVideo(u,u.split('/').pop());state.videoBlob=null;if(state.host)broadcast({type:'videoUrl',url:u,name:u.split('/').pop()});};
-video.onloadedmetadata=()=>{const d=video.duration||0;$('segEnd').value=Math.min(3,d).toFixed(1);say('videoStatus','مدة الفيديو '+fmt(d)+'. يمكنك الآن تحديد الجمل.');};
-video.onerror=()=>say('videoStatus','تعذر تشغيل الرابط. استخدم رابط MP4/WebM مباشر يسمح بالتشغيل، أو ارفع الملف من جهازك.',true);
-$('playVideo').onclick=()=>video.play().catch(()=>say('videoStatus','تعذر تشغيل الفيديو.'));$('pauseVideo').onclick=()=>video.pause();video.addEventListener('play',()=>{if(state.host)broadcast({type:'videoSync',action:'play',time:video.currentTime});});video.addEventListener('pause',()=>{if(state.host)broadcast({type:'videoSync',action:'pause',time:video.currentTime});});video.addEventListener('seeked',()=>{if(state.host)broadcast({type:'videoSync',action:'seek',time:video.currentTime});});setInterval(()=>{if(state.host&&!video.paused&&!video.ended)broadcast({type:'videoSync',action:'tick',time:video.currentTime});},2500);
-$('addSegment').onclick=()=>{const start=Number($('segStart').value),end=Number($('segEnd').value),label=$('segLabel').value.trim()||'جملة جديدة';if(!state.videoUrl){say('videoStatus','اختر الفيديو أولاً.',true);return;}if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>video.duration){say('recordStatus','تأكد أن البداية قبل النهاية وأن التوقيت داخل مدة الفيديو.',true);return;}const owner=$('segOwner').value;let ownerId=null;if(owner==='self')ownerId=state.peer?.id||'local';if(owner.startsWith('player:'))ownerId=owner.slice(7);const s={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),start,end,label,owner,ownerId};state.segments.push(s);state.selected=s.id;renderSegments();say('recordStatus','أضيفت الجملة. حددها وسجّل صوتها.');broadcast({type:'segments',segments:state.segments});};
-video.ontimeupdate=()=>{if(state.recording&&state.recorder&&video.currentTime>=state.recordEnd)stopRecording();};
-video.addEventListener('timeupdate',()=>{if(!state.previewing)return;for(const s of state.segments){if(video.currentTime>=s.start&&!state.previewed.has(s.id)){const r=state.recordings.get(s.id);if(r){state.previewed.add(s.id);const a=new Audio(URL.createObjectURL(r.blob));a.volume=Number($('dubVolume').value);state.previewAudio.push(a);a.play().catch(()=>{});}}}});
-async function beginRecording(){const s=state.segments.find(x=>x.id===state.selected);if(s&&s.ownerId&&s.ownerId!=='local'&&s.ownerId!==(state.peer?.id||'')){say('recordStatus','هذه الجملة مخصصة للاعب آخر. لا يمكنك تسجيلها من حسابك.',true);return;}if(!s){say('recordStatus','أضف جملة وحددها أولاً.',true);return;}if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say('recordStatus','المتصفح لا يدعم تسجيل الميكروفون المطلوب. جرّب Chrome حديثاً عبر HTTPS.',true);return;}try{state.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});video.pause();if(Math.abs(video.currentTime-s.start)>0.05){await new Promise(resolve=>{video.addEventListener('seeked',resolve,{once:true});video.currentTime=s.start;});}state.chunks=[];const types=['audio/webm;codecs=opus','audio/webm','audio/mp4'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t));state.recorder=new MediaRecorder(state.stream,mime?{mimeType:mime}:undefined);state.recorder.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data);};state.recorder.onstop=()=>{const blob=new Blob(state.chunks,{type:state.recorder.mimeType||'audio/webm'});state.recordings.set(s.id,{blob,name:$('name').value.trim()||'لاعب',mime:blob.type});renderRecordings();say('recordStatus','حُفظ تسجيل الجملة "'+s.label+'". يمكنك إعادته أو الانتقال للجملة التالية.');state.stream?.getTracks().forEach(t=>t.stop());state.stream=null;state.recording=false;$('recordSegment').disabled=false;$('stopRecord').disabled=true;broadcastRecording(s,blob);};state.recordEnd=s.end;state.recording=true;state.recorder.start(200);video.muted=false;video.volume=1;await video.play();$('recordSegment').disabled=true;$('stopRecord').disabled=false;say('recordStatus','يسجل الآن: '+s.label+' — اسمع الجملة الأصلية وقلها بصوتك.');}catch(e){state.stream?.getTracks().forEach(t=>t.stop());state.stream=null;say('recordStatus','تعذر تشغيل الميكروفون. اسمح للموقع بالوصول إليه وتأكد من استخدام HTTPS.',true);}}
-function stopRecording(){if(state.recorder&&state.recorder.state!=='inactive')state.recorder.stop();video.pause();}
-$('recordSegment').onclick=beginRecording;$('stopRecord').onclick=stopRecording;
-async function sendRecordingTo(conn,segment,take){if(!conn?.open||take.blob.size>8*1024*1024)return;const bytes=await take.blob.arrayBuffer();if(conn.open)conn.send({type:'recording',segmentId:segment.id,segment:{...segment},name:take.name||'لاعب',mime:take.mime||take.blob.type,bytes});}
-async function broadcastRecording(segment,blob){if(blob.size>8*1024*1024){say('recordStatus','التسجيل أكبر من حد النقل الحالي (8MB). التسجيل محفوظ على جهازك لكنه لم يُرسل.',true);return;}const take={blob,name:$('name').value.trim()||'لاعب',mime:blob.type};broadcast({type:'recording',segmentId:segment.id,segment:{...segment},name:take.name,mime:take.mime,bytes:await blob.arrayBuffer()});}
-function receiveRecording(d){if(!d.bytes)return;const seg=state.segments.find(s=>s.id===d.segmentId)||d.segment;if(!state.segments.some(s=>s.id===seg.id)){state.segments.push(seg);renderSegments();}state.recordings.set(seg.id,{blob:new Blob([d.bytes],{type:d.mime||'audio/webm'}),name:d.name||'لاعب'});renderRecordings();}
-function attachConnection(conn){conn.on('data',d=>{if(!d)return;if(d.type==='full'){say('roomStatus','الغرفة ممتلئة ولا يمكن الانضمام.',true);return;}if(d.type==='hello'&&state.host){if(state.players.size>=state.maxPlayers){conn.send({type:'full'});conn.close();return;}state.players.set(conn.peer,{id:conn.peer,name:d.name||'لاعب',conn});conn.send({type:'welcome',players:[...state.players.values()].map(p=>({id:p.id,name:p.name})),segments:state.segments,maxPlayers:state.maxPlayers});if(state.videoBlob)sendVideoFile(conn,state.videoBlob);else if(state.videoUrl)conn.send({type:'videoUrl',url:state.videoUrl,name:state.videoName});state.segments.forEach(s=>{const take=state.recordings.get(s.id);if(take)sendRecordingTo(conn,s,take);});renderPlayers();say('roomStatus','انضم لاعب جديد إلى الغرفة.');}
-else if(d.type==='welcome'){state.players.clear();d.players.forEach(p=>state.players.set(p.id,p));state.maxPlayers=d.maxPlayers||8;state.conn=conn;state.host=false;state.segments=d.segments||[];renderPlayers();renderSegments();say('roomStatus','انضممت للغرفة.');}
-else if(d.type==='segments'){state.segments=d.segments||[];renderSegments();if(state.host)broadcast(d);}
-else if(d.type==='recording'){receiveRecording(d);if(state.host)broadcast(d);}
-else if(d.type==='videoUrl'){state.videoBlob=null;setVideo(d.url,d.name);}
-else if(d.type==='videoMeta'||d.type==='videoChunk'||d.type==='videoDone'){handleVideoMessage(d);}
-else if(d.type==='videoSync'){if(!state.host){if(Math.abs(video.currentTime-(d.time||0))>0.7)video.currentTime=d.time||0;if(d.action==='play')video.play().catch(()=>{});if(d.action==='pause')video.pause();}}
-else if(d.type==='previewDub'){startDubPreview(false,d.time||0);}
-else if(d.type==='voteCount'){state.vote=d.vote;say('voteStatus','الأصوات: اللاعب الأول '+state.vote.a+' — اللاعب الثاني '+state.vote.b);}
-else if(d.type==='vote'){state.vote[d.choice]=(state.vote[d.choice]||0)+1;say('voteStatus','الأصوات: اللاعب الأول '+state.vote.a+' — اللاعب الثاني '+state.vote.b);broadcast({type:'voteCount',vote:state.vote});}
-});conn.on('close',()=>{state.players.delete(conn.peer);renderPlayers();});}
-$('makeRoom').onclick=()=>{if(!window.Peer){say('roomStatus','مكتبة الغرف لم تُحمّل. حدّث الصفحة.',true);return;}if(state.peer)return;state.host=true;state.maxPlayers=$('dubMode').value==='solo'?1:$('dubMode').value==='duo'?2:8;state.peer=new Peer('gdz-'+Math.random().toString(36).slice(2,8));say('roomStatus','جارٍ إنشاء الغرفة…');state.peer.on('open',id=>{state.code=id.slice(4).toUpperCase();$('roomCode').value=state.code;$('connectionState').textContent='مضيف الغرفة';state.players.set(id,{id,name:$('name').value.trim()||'المضيف'});renderPlayers();say('roomStatus','الغرفة جاهزة. أرسل الرمز لأصحابك.');});state.peer.on('connection',attachConnection);state.peer.on('error',e=>say('roomStatus','مشكلة اتصال: '+e.type,true));};
-$('joinRoom').onclick=()=>{const code=$('roomCode').value.trim().toLowerCase();if(!/^[a-z0-9]{6}$/.test(code)){say('roomStatus','أدخل رمز الغرفة المكوّن من 6 خانات.',true);return;}if(!window.Peer){say('roomStatus','مكتبة الغرف لم تُحمّل.',true);return;}state.peer=new Peer();state.peer.on('open',()=>{const c=state.peer.connect('gdz-'+code,{reliable:true});state.conn=c;c.on('open',()=>c.send({type:'hello',name:$('name').value.trim()||'لاعب'}));attachConnection(c);$('connectionState').textContent='متصل بغرفة';});state.peer.on('error',e=>say('roomStatus','تعذر الاتصال بالغرفة: '+e.type,true));};
-function startDubPreview(sync=true,time=0){if(!state.videoUrl){say('exportStatus','اختر الفيديو أولاً.',true);return;}state.previewAudio.forEach(a=>{a.pause();a.src='';});state.previewAudio=[];state.previewed.clear();state.previewing=true;video.pause();video.currentTime=time;video.volume=Number($('originalVolume').value);video.muted=false;video.play().catch(()=>say('exportStatus','تعذر تشغيل الفيديو للمعاينة.',true));if(sync&&state.host)broadcast({type:'previewDub',time});say('exportStatus','بدأت المعاينة: صوت الفيديو الأصلي مع تسجيلات الجمل عند توقيتها.');}
-$('previewDub').onclick=()=>startDubPreview(true,0);
-async function exportVideo(){if(!state.videoUrl){say('exportStatus','اختر فيديو أولاً.',true);return;}if(!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder){say('exportStatus','هذا المتصفح لا يدعم تصدير الفيديو بهذه الطريقة. جرّب Chrome حديثاً أو Firefox حديثاً.',true);return;}if(state.segments.length===0||state.recordings.size===0){say('exportStatus','أضف جملة واحدة على الأقل وسجّل صوتها.',true);return;}const canvas=document.createElement('canvas');canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;const g=canvas.getContext('2d');const draw=()=>{if(!video.paused&&!video.ended){try{g.drawImage(video,0,0,canvas.width,canvas.height);}catch(e){}requestAnimationFrame(draw);}else if(!video.ended)requestAnimationFrame(draw);};const ctx=state.audioContext||(state.audioContext=new (window.AudioContext||window.webkitAudioContext)());await ctx.resume();const mix=ctx.createMediaStreamDestination();const mediaSrc=state.audioSource||(state.audioSource=ctx.createMediaElementSource(video));mediaSrc.disconnect();const original=ctx.createGain();original.gain.value=Number($('originalVolume').value);mediaSrc.connect(original);original.connect(mix);const dubGain=ctx.createGain();dubGain.gain.value=Number($('dubVolume').value);dubGain.connect(mix);for(const s of state.segments){const r=state.recordings.get(s.id);if(!r)continue;const buf=await r.blob.arrayBuffer();const audio=await ctx.decodeAudioData(buf);const node=ctx.createBufferSource();node.buffer=audio;node.connect(dubGain);node.start(ctx.currentTime+s.start);}
-const canvasStream=canvas.captureStream(30);const combined=new MediaStream([...canvasStream.getVideoTracks(),...mix.stream.getAudioTracks()]);const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime){say('exportStatus','صيغة WebM غير مدعومة في هذا المتصفح.',true);return;}const chunks=[];const rec=new MediaRecorder(combined,{mimeType:mime});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime});if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);const url=URL.createObjectURL(blob);state.resultUrl=url;$('downloadResult').href=url;$('downloadResult').classList.remove('hidden');$('downloadResult').textContent='تحميل الفيديو المدبلج ('+(blob.size/1024/1024).toFixed(1)+' MB)';say('exportStatus','اكتمل إنشاء ملف WebM. افحص تزامن الصوت قبل مشاركته.');combined.getTracks().forEach(t=>t.stop());mediaSrc.disconnect();mediaSrc.connect(ctx.destination);};rec.start(500);let corsChecked=false;const drawFrame=()=>{if(video.ended)return;try{g.drawImage(video,0,0,canvas.width,canvas.height);if(!corsChecked){g.getImageData(0,0,1,1);corsChecked=true;}}catch(e){if(rec.state!=='inactive')rec.stop();say('exportStatus','مصدر الفيديو يمنع التقاط الصورة (غالباً بسبب حماية CORS). استخدم ملفاً من جهازك أو رابطاً يسمح بالتصدير.',true);return;}requestAnimationFrame(drawFrame);};video.currentTime=0;await video.play();drawFrame();video.onended=()=>{if(rec.state!=='inactive')rec.stop();};say('exportStatus','يتم الآن تسجيل الصورة والصوت في ملف واحد. اترك الصفحة مفتوحة حتى ينتهي الفيديو.');}
-$('exportDub').onclick=()=>exportVideo().catch(e=>say('exportStatus','فشل التصدير: '+(e.message||'خطأ غير معروف')+'. قد يكون مصدر الفيديو يمنع المعالجة أو أن ذاكرة الجهاز غير كافية.',true));
-$('voteA').onclick=()=>{if(state.host){state.vote.a++;broadcast({type:'voteCount',vote:state.vote});}else broadcast({type:'vote',choice:'a'});say('voteStatus','تم تسجيل تصويتك للاعب الأول.');};$('voteB').onclick=()=>{if(state.host){state.vote.b++;broadcast({type:'voteCount',vote:state.vote});}else broadcast({type:'vote',choice:'b'});say('voteStatus','تم تسجيل تصويتك للاعب الثاني.');};
-window.addEventListener('beforeunload',()=>{if(state.peer)state.peer.destroy();if(state.mediaUrl)URL.revokeObjectURL(state.mediaUrl);if(state.resultUrl)URL.revokeObjectURL(state.resultUrl);state.previewAudio.forEach(a=>a.pause());});
-
-function arrangeStudio(){const videoPanel=$('video').closest('.panel'),linesPanel=$('segments').closest('.panel'),recordPanel=$('recordSegment').closest('.panel');if(!videoPanel||!linesPanel||!recordPanel)return;const studio=document.createElement('section');studio.className='panel studio-shell';studio.id='studioPanel';const top=document.createElement('div');top.className='studio-top';top.innerHTML='<h2>🎬 استوديو الدبلجة</h2><span class="studio-live">الفيديو ← الجمل ← التسجيل المتزامن</span>';studio.append(top);const parent=videoPanel.parentNode;parent.insertBefore(studio,videoPanel);[videoPanel,linesPanel,recordPanel].forEach((old,i)=>{const block=document.createElement('div');block.className='studio-block studio-block-'+(i+1);while(old.firstChild)block.append(old.firstChild);studio.append(block);old.remove();});}
-
-arrangeStudio();
-video.addEventListener('timeupdate',()=>{if(state.linePreviewEnd&&video.currentTime>=state.linePreviewEnd){video.pause();state.linePreviewEnd=null;}});
-})();
-</script></body></html>
+    <!-- For search engines: the site's name, and that it's a free game that runs in the browser. -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "name": "dubbltake.io",
+          "url": "https://dubbltake.io/"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "dubbltake.io",
+          "url": "https://dubbltake.io/",
+          "description": "A free party game for dubbing scenes with friends. Play it in your browser now! Peer-to-peer so all your dubs stay between you and your friends.",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Any",
+          "browserRequirements": "A modern web browser with a microphone",
+          "image": "https://dubbltake.io/og-image.png",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+      ]
+    </script>
+    <script type="module" crossorigin src="/GODZILLA-DUB/assets/index-B1Uix8Oe.js"></script>
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/rolldown-runtime-COiEfhsA.js">
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/src-Bub1EGa1.js">
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/trim-model-Cob-AzWi.js">
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/preload-helper-Cx_n64sv.js">
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/save-file-D-4109av.js">
+    <link rel="modulepreload" crossorigin href="/GODZILLA-DUB/assets/waveform-BjFaa4Ns.js">
+    <link rel="stylesheet" crossorigin href="/GODZILLA-DUB/assets/trim-model-CVhKqDz-.css">
+    <link rel="stylesheet" crossorigin href="/GODZILLA-DUB/assets/index-CaJDSW-p.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
