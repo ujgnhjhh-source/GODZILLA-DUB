@@ -238,7 +238,7 @@ replaceRequired("packages/web/src/download/DubList.tsx", [
   ['    </div>\n  )\n}',
    '      </div>\n    </>\n  )\n}'],
 ]);
-const css = `
+const cleanupCss = `
 /* GODZILLA DUB: explicit save choice and temporary-export cleanup. */
 .godzilla-save-choice { display:flex; align-items:center; gap:9px; margin:8px 0 12px; color:var(--dt-muted, #aaa); font-size:13px; line-height:1.5; }
 .godzilla-save-choice input { width:18px; height:18px; accent-color:var(--dt-accent, #caff4a); }
