@@ -33,7 +33,7 @@ const $=id=>document.getElementById(id);
 let peer=null,host=false,roomCode='',myName='',hostConn=null;
 const connections=new Map(),members=new Map();
 const setStatus=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error)};
-const safeName=()=>($('playerName').value.trim().slice(0,18)||'لاعب');
+const safeName=()=>($('playerName').value.trim().slice(0,18));
 const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 const peerId=code=>'gdz-room-'+code.toLowerCase();
 function render(){
@@ -74,6 +74,7 @@ $('create').onclick=async()=>{
 $('join').onclick=async()=>{
  if(peer)return;myName=safeName();roomCode=$('joinCode').value.trim().toUpperCase();
  if(!/^[A-Z0-9]{6}$/.test(roomCode)){alert('اكتب رمزاً من 6 خانات.');return;}
+ if(!myName){$('playerName').focus();setStatus('اكتب اسمك أولاً قبل الانضمام إلى الغرفة.',true);return;}
  $('join').disabled=true;showRoom(roomCode);setStatus('جارٍ الاتصال بالمضيف…');
  try{
   await initPeer();
