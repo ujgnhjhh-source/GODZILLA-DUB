@@ -1,12 +1,15 @@
 {
-  "name": "dubbltake.io",
-  "short_name": "dubbltake",
-  "start_url": "/",
-  "display": "browser",
-  "background_color": "#2B2D42",
-  "theme_color": "#2B2D42",
+  "name": "GODZILLA DUB",
+  "short_name": "GODZILLA",
+  "start_url": "/GODZILLA-DUB/",
+  "display": "standalone",
+  "background_color": "#151724",
+  "theme_color": "#151724",
   "icons": [
-    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
-    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+    {
+      "src": "/GODZILLA-DUB/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
