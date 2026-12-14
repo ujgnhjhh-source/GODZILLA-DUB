@@ -39,13 +39,12 @@ export default {
   },
 };
 
-export class Room implements DurableObject {
+export class Room {
   private readonly state: DurableObjectState;
-  private readonly sockets: WebSocket[];
+  private get sockets(): WebSocket[] { return this.state.getWebSockets(); }
 
   constructor(state: DurableObjectState, _env: Env) {
     this.state = state;
-    this.sockets = state.getWebSockets();
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -119,7 +118,7 @@ export class Room implements DurableObject {
       if (!host) return this.send(socket, { type: "error", code: "HOST_OFFLINE" });
       const players = clients.filter((s) => ((s.deserializeAttachment() || {}) as Client).role === "player");
       if (players.length >= MAX_PLAYERS) return this.send(socket, { type: "error", code: "ROOM_FULL" });
-      meta = { role: "player", id: previous.id || crypto.randomUUID(), name: (packet.name || "Player").slice(0, 24) };
+      meta = { role: "player", id: (packet.id && /^[a-zA-Z0-9_-]{8,80}$/.test(packet.id) ? packet.id : crypto.randomUUID()), name: (packet.name || "Player").slice(0, 24) };
       socket.serializeAttachment(meta);
       this.send(socket, { type: "welcome", role: "player", id: meta.id });
       this.send(host, { type: "player-joined", player: meta });
