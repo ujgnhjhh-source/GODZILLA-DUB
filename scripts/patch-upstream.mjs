@@ -321,3 +321,16 @@ fs.appendFileSync(path.join(root, "packages/web/src/screens/dubbing.css"), `
   .dt-desk-controls .dt-icon-btn.dt-desk-record { width: 64px; height: 64px; }
 }
 `);
+
+
+// GODZILLA DUB: a fully manual scene path that skips all voice/speech models.
+replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
+  ['import { TrimBar } from "./TrimBar"',
+   'import { TrimBar } from "./TrimBar"\nimport { encodeStem, prepareVideo } from "./convert-media"\nimport { videoDuration } from "./load-scene"'],
+  ['  const [videoLanguage, setVideoLanguage] = useState<"ar" | "en">("ar")',
+   '  const [videoLanguage, setVideoLanguage] = useState<"ar" | "en">("ar")\n  const [manualBusy, setManualBusy] = useState(false)'],
+  ['  // Window-wide drag feedback while not running so dropping anywhere opens or swaps the file.\n',
+   '  async function createManualScene() {\n    if (view.kind !== "staged" || manualBusy) return\n    const file = view.file\n    const keep = stagedTrim && !isWholeVideo(stagedTrim.range, stagedTrim.durationMs) ? stagedTrim.range : null\n    setManualBusy(true)\n    try {\n      const prepared = await prepareVideo(file, () => {}, keep)\n      const url = URL.createObjectURL(new Blob([prepared.bytes as BlobPart], { type: prepared.type }))\n      let duration: number\n      try { duration = await videoDuration(url, file.name) } finally { URL.revokeObjectURL(url) }\n      const sampleRate = 48000\n      const frames = Math.max(1, Math.ceil(duration * sampleRate))\n      const silence = new OfflineAudioContext(2, frames, sampleRate).createBuffer(2, frames, sampleRate)\n      const voice = await encodeStem(silence, "voice")\n      const noVoice = await encodeStem(silence, "no-voice")\n      const draft: AutoSceneDraft = { media: { original: prepared, voice, noVoice }, roles: [], clips: [], summary: "Manual mode: add roles and mark every dialogue line yourself on the timeline. No AI models were used." }\n      setView({ kind: "idle", error: null })\n      onAutoReady(draft, oneLine(prettySceneName(file.name), TEXT_LIMITS.sceneTitle) || "New scene")\n    } catch (e) {\n      setView({ kind: "staged", file, error: "Could not prepare the manual scene. " + (e instanceof Error ? e.message : String(e)) })\n    } finally { setManualBusy(false) }\n  }\n\n  // Window-wide drag feedback while not running so dropping anywhere opens or swaps the file.\n'],
+  ['                <div className="ed-staged-actions">\n                  <Button\n                    variant="mint"',
+   '                <div className="ed-staged-actions">\n                  <Button variant="ghost" size="lg" icon="scissors" disabled={loading || manualBusy || (!stagedTrim && noPreview !== view.file) || stagedProblem !== null} onClick={() => void createManualScene()}>{manualBusy ? "Preparing manual scene..." : "Manual cut (no AI)"}</Button>\n                  <Button\n                    variant="mint"'],
+]);
