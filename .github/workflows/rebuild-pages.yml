@@ -34,3 +34,15 @@ jobs:
           publish_dir: upstream/packages/web/dist
           keep_files: true
           commit_message: "Deploy GODZILLA DUB game build"
+      - name: Verify published page and every JavaScript/CSS asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          SITE="https://ujgnhjhh-source.github.io"
+          PAGE="$SITE/GODZILLA-DUB/?deploy-check=$(date +%s)"
+          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 3 "$PAGE" -o /tmp/godzilla-index.html
+          grep -q "GODZILLA DUB" /tmp/godzilla-index.html
+          grep -oE '(src|href)="[^"]+\\.(js|css)"' /tmp/godzilla-index.html | sed -E 's/^(src|href)="([^"]+)"/\\2/' | while IFS= read -r asset; do
+            echo "Checking $asset"
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 "$SITE$asset" -o /dev/null
+          done
