@@ -99,7 +99,8 @@ function addGuest(conn,name){
  render();setStatus('اتصل '+(name||'لاعب')+' بالغرفة بنجاح.');
  conn.on('data',data=>{if(!data)return;
   if(data.type==='rename'){members.set(conn.peer,{...members.get(conn.peer),name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))});render();}
-  else if(data.type==='clipProposal'){if(clipMode==='all'&&typeof data.url==='string'&&/^https?:\/\//i.test(data.url)){currentClipFile=null;applyClip(data.url);broadcast({type:'clip',url:data.url,clipKind});setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' فيديو جديداً.');}}\n  else if(data.type==='clipProposalFile'){if(clipMode==='all'&&data.bytes){receiveClipFile(data,true);setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' ملف فيديو.');}}
+  else if(data.type==='clipProposal'){if(clipMode==='all'&&typeof data.url==='string'&&/^https?:\/\//i.test(data.url)){currentClipFile=null;applyClip(data.url);broadcast({type:'clip',url:data.url,clipKind});setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' فيديو جديداً.');}}
+  else if(data.type==='clipProposalFile'){if(clipMode==='all'&&data.bytes){receiveClipFile(data,true);setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' ملف فيديو.');}}
   else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}
   else if(data.type==='audioUpload'){const packet={...data,from:conn.peer};storeRecording(packet);broadcast({...packet,type:'sharedRecording'},conn.peer);setStatus('وصل تسجيل صوتي من '+(members.get(conn.peer)?.name||'لاعب')+' وتمت مشاركته.');}
  });
@@ -141,7 +142,8 @@ $('confirmJoin').onclick=async()=>{
    if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى '+(data.maxPlayers||maxPlayers)+' لاعبين.',true);return;}
    if(data.type==='welcome'){joined=true;clearTimeout(joinTimer);maxPlayers=data.maxPlayers||8;members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();clipMode=data.clipMode||'host';$('clipPermissionInfo').textContent=clipMode==='all'?'كل لاعب يستطيع اقتراح رابط فيديو جديد للغرفة.':'اختيار الفيديو للمضيف فقط.';if(data.clip)applyClip(data.clip,data.clipKind);setStatus('انضممت للغرفة بنجاح!');}
    if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();}
-   if(data.type==='clip'){currentClipFile=null;applyClip(data.url,data.clipKind);setStatus('تم تحميل الفيديو الصامت للغرفة.');}\n   if(data.type==='clipFile'){receiveClipFile(data,false);}
+   if(data.type==='clip'){currentClipFile=null;applyClip(data.url,data.clipKind);setStatus('تم تحميل الفيديو الصامت للغرفة.');}
+   if(data.type==='clipFile'){receiveClipFile(data,false);}
    if(data.type==='videoSync')applyVideoSync(data);
    if(data.type==='roleUpdate'){members.set(data.player,{...members.get(data.player),role:data.role});render();}
    if(data.type==='voteResults'){$('voteResults').textContent='النتائج: '+Object.entries(data.counts).map(([id,n])=>(members.get(id)?.name||'لاعب')+' '+n+' صوت').join(' — ');}
