@@ -63,7 +63,7 @@ export class Room {
       return this.reject(socket, "BAD_JSON");
     }
     const meta = (socket.deserializeAttachment() || {}) as Client;
-    if (packet.type === "hello") return this.hello(socket, packet, meta);
+    if (packet.type === "hello") return this.hello(socket, packet);
     if (!meta.role || meta.role === ("pending" as Role)) {
       return this.send(socket, { type: "error", code: "HELLO_REQUIRED" });
     }
@@ -106,7 +106,7 @@ export class Room {
 
   private async hello(socket: WebSocket, packet: Extract<Packet, { type: "hello" }>): Promise<void> {
     if (packet.role !== "host" && packet.role !== "player") {
-      return this.send(socket, { type: "error", code: "BAD_ROLE" });
+      return this.reject(socket, "BAD_ROLE");
     }
     await this.state.storage.deleteAlarm();
     const clients = this.sockets.filter((s) => s !== socket && s.readyState === WebSocket.OPEN);
@@ -123,7 +123,7 @@ export class Room {
       this.send(socket, { type: "welcome", role: "host", id: "host", hostKey });
       for (const peer of clients) this.send(socket, { type: "player-joined", player: (peer.deserializeAttachment() || {}) as Client });
     } else {
-      if (!host) return this.send(socket, { type: "error", code: "HOST_OFFLINE" });
+      if (!host) return this.reject(socket, "HOST_OFFLINE");
       const players = clients.filter((s) => ((s.deserializeAttachment() || {}) as Client).role === "player");
       if (players.length >= MAX_PLAYERS) return this.send(socket, { type: "error", code: "ROOM_FULL" });
       meta = { role: "player", id: (packet.id && /^[a-zA-Z0-9_-]{8,80}$/.test(packet.id) ? packet.id : crypto.randomUUID()), name: (packet.name || "Player").slice(0, 24) };
