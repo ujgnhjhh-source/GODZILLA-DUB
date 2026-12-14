@@ -307,3 +307,17 @@ replaceRequired("packages/web/src/i18n.tsx", [
   ['style={{ position: "fixed", zIndex: 10000, top: "12px", right: "12px",',
    'style={{ position: "fixed", zIndex: 10000, top: "max(12px, env(safe-area-inset-top))", left: "max(12px, env(safe-area-inset-left))", right: "auto",'],
 ]);
+
+replaceRequired("packages/web/src/screens/DubbingDesk.tsx", [
+  ['          {take && <IconButton icon="trash" label={confirmDelete ? "Confirm delete" : "Delete recording"} caption variant="red" disabled={busy} onClick={() => confirmDelete ? deleteCurrentTake() : setConfirmDelete(true)} clickSound={false} />}',
+   '          {take && <IconButton icon="trash" label="Delete recording" caption variant="red" disabled={busy} onClick={() => setConfirmDelete(true)} clickSound={false} />}'],
+]);
+fs.appendFileSync(path.join(root, "packages/web/src/screens/dubbing.css"), `
+/* GODZILLA DUB: make room for the extra delete action on narrow touch screens. */
+@container stage (max-width: 560px) {
+  .dt-desk-controls { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .dt-desk-controls .dt-icon-btn-wrap:not(:has(.dt-desk-record)) { margin-top: 0; }
+  .dt-desk-controls .dt-icon-btn { width: 42px; height: 44px; }
+  .dt-desk-controls .dt-icon-btn.dt-desk-record { width: 64px; height: 64px; }
+}
+`);
