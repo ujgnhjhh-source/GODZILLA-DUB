@@ -67,6 +67,11 @@ let css = read(cssPath);
 css += `\n\n/* GODZILLA DUB Arabic-first layout */\nhtml[dir="rtl"] { direction: rtl; }\nhtml[dir="rtl"] body { direction: rtl; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }\n`;
 write(cssPath, css);
 fs.writeFileSync(path.join(root, "packages/web/public/.nojekyll"), "");
+fs.copyFileSync(path.join(root, "LICENSE"), path.join(root, "packages/web/public/LICENSE"));
+fs.writeFileSync(
+  path.join(root, "packages/web/public/favicon.svg"),
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#151724"/><path d="M11 39c3-12 13-22 27-22 7 0 13 3 17 8l-5 5 5 5-9 3-2 10H25l-3-8-11-1z" fill="#caff4a"/><circle cx="43" cy="27" r="3" fill="#151724"/><path d="M8 47l13-4 6 7-15 4z" fill="#caff4a"/></svg>',
+);
 console.log("Patched pinned MIT-licensed Dubbltake source for GODZILLA DUB.");
 
 replaceOptional("packages/web/index.html", [
