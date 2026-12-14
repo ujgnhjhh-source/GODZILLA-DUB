@@ -87,7 +87,7 @@ replaceOptional("packages/web/src/screens/Landing.tsx", [
   ["<span>or</span>", "<span>أو</span>"],
   ["Host a game", "إنشاء غرفة"],
   ["Pick the scenes, then send friends your room code. Or play Solo to try it out.", "اختر المشاهد وأرسل الرمز لأصحابك، أو جرّب اللعب الفردي."],
-  ["Tutorial", "شرح اللعبة"],
+  ["              Tutorial\n", "              شرح اللعبة\n"],
   ["Custom scene editor", "محرر المشاهد"],
   ["Scene library", "مكتبة المشاهد"],
   ['"Before your first game"', '"قبل أول لعبة"'],
