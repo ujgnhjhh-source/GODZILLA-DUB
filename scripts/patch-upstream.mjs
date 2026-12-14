@@ -413,9 +413,9 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
 }
 
 export function ImportPanel({ error, loading, onAutoReady, onOpenDubbl }: ImportPanelProps) {`],
-  ['    (file: File) => {
+  [`    (file: File) => {
       if (loading || view.kind === "running") return
-      const kind = classifyLauncherFile(file)',
+      const kind = classifyLauncherFile(file)`,
 `    async (file: File) => {
       if (loading || view.kind === "running") return
       let picked = file
