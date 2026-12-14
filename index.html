@@ -13,8 +13,9 @@
 <div class="logo">🦖 GODZILLA <b>DUB</b></div><div class="monster">🎙️🦖</div>
 <h1>دبلجها… <span class="accent">واضحك!</span></h1><p>اجمع أصحابك وابدأوا ليلة دبلجة كوميدية.</p>
 <section class="panel" id="lobby">
-<div class="field"><label for="playerName">اسمك داخل اللعبة</label><input id="playerName" maxlength="18" placeholder="مثلاً: قودزلا"></div>
-<div class="grid"><button id="create">إنشاء غرفة حقيقية</button><div><input id="joinCode" maxlength="6" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="alt" id="join">انضمام للغرفة</button></div></div>
+<div class="field"><label for="playerName">اسم المضيف (عند إنشاء غرفة فقط)</label><input id="playerName" maxlength="18" placeholder="اكتب اسمك كمضيف"></div>
+<div class="grid"><button id="create">إنشاء غرفة حقيقية</button><div id="joinEntry"><input id="joinCode" maxlength="6" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="alt" id="join">انضمام للغرفة</button></div></div>
+<div class="field hidden" id="joinNameStep"><label for="joinPlayerName">اكتب اسمك الذي سيظهر للاعبين</label><input id="joinPlayerName" maxlength="18" placeholder="اسمك داخل الغرفة"><button id="confirmJoin" style="margin-top:10px">تأكيد الاسم والانضمام</button></div>
 <p class="muted">الغرفة تدعم المضيف و7 لاعبين إضافيين. تحتاج اتصال إنترنت ومتصفح حديث.</p>
 </section>
 <section class="panel hidden" id="room">
@@ -71,11 +72,15 @@ $('create').onclick=async()=>{
  catch(e){setStatus('تعذر إنشاء الغرفة: '+e.message+' — بقيت في شاشة الغرفة لتشاهد الخطأ وتحاول مجدداً.',true);if(peer){peer.destroy();peer=null;}host=false;}
  finally{$('create').disabled=false;}
 };
-$('join').onclick=async()=>{
- if(peer)return;myName=safeName();roomCode=$('joinCode').value.trim().toUpperCase();
+$('join').onclick=()=>{
+ if(peer)return;roomCode=$('joinCode').value.trim().toUpperCase();
  if(!/^[A-Z0-9]{6}$/.test(roomCode)){alert('اكتب رمزاً من 6 خانات.');return;}
- if(!myName){$('playerName').focus();setStatus('اكتب اسمك أولاً قبل الانضمام إلى الغرفة.',true);return;}
- $('join').disabled=true;showRoom(roomCode);setStatus('جارٍ الاتصال بالمضيف…');
+ $('joinEntry').classList.add('hidden');$('joinNameStep').classList.remove('hidden');$('joinPlayerName').focus();
+};
+$('confirmJoin').onclick=async()=>{
+ if(peer)return;myName=$('joinPlayerName').value.trim().slice(0,18);
+ if(!myName){alert('اكتب اسمك أولاً.');$('joinPlayerName').focus();return;}
+ $('confirmJoin').disabled=true;showRoom(roomCode);setStatus('جارٍ الاتصال بالمضيف…');
  try{
   await initPeer();
   hostConn=peer.connect(peerId(roomCode),{reliable:true});
@@ -91,7 +96,7 @@ $('join').onclick=async()=>{
   hostConn.on('close',()=>{clearTimeout(joinTimer);setStatus('انقطع اتصالك بالمضيف قبل اكتمال الانضمام أو بعده.',true);});
  }
  catch(e){setStatus('تعذر الانضمام: '+e.message+' — بقيت في شاشة الغرفة لتشاهد الخطأ.',true);if(peer){peer.destroy();peer=null;}}
- finally{$('join').disabled=false;}
+ finally{$('confirmJoin').disabled=false;}
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$('copy').textContent='تم النسخ ✓';}catch(e){setStatus('رمز الغرفة: '+roomCode);}};
 $('share').onclick=async()=>{const invite='https://ujgnhjhh-source.github.io/GODZILLA-DUB/?room='+encodeURIComponent(roomCode);const text='انضم إلى غرفة GODZILLA DUB! افتح الرابط، اكتب اسمك واضغط انضمام: '+invite;try{if(navigator.share)await navigator.share({title:'GODZILLA DUB — دعوة غرفة',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الغرفة الخاص مع الرمز.');}}catch(e){}};
