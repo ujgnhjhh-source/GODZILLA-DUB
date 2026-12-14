@@ -1,0 +1,39 @@
+name: Build and publish GODZILLA DUB
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/patch-upstream.mjs"
+      - ".github/workflows/rebuild-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GODZILLA DUB deployment scripts
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch pinned open-source game foundation
+        run: |
+          git clone https://github.com/olliezdai13/dubbltake.git upstream
+          git -C upstream checkout 55730e37e7ce9c07bd718777b65423f5f3c07135
+      - name: Apply GODZILLA DUB branding and Arabic-first layout
+        run: node scripts/patch-upstream.mjs upstream
+      - name: Install and build
+        working-directory: upstream
+        run: |
+          npm ci
+          npm run build
+      - name: Publish built game to GitHub Pages main root
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: main
+          publish_dir: upstream/packages/web/dist
+          keep_files: true
+          commit_message: "Deploy GODZILLA DUB game build"
