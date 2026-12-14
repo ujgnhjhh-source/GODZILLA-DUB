@@ -1,2 +1,63 @@
-// This script is maintained in the rebuild branch. See branch rebuild/dubbltake-arabic for source and history.
-// The build workflow applies the pinned upstream patch script from that branch.
+import fs from "node:fs";
+import path from "node:path";
+
+const root = path.resolve(process.argv[2] || "upstream");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const write = (p, value) => fs.writeFileSync(path.join(root, p), value);
+function replaceRequired(file, pairs) {
+  let value = read(file);
+  for (const [from, to] of pairs) {
+    if (!value.includes(from)) throw new Error(`Expected text not found in ${file}: ${from}`);
+    value = value.replace(from, to);
+  }
+  write(file, value);
+}
+
+replaceRequired("packages/web/vite.config.ts", [
+  ["export default defineConfig({", "export default defineConfig({\n  base: '/GODZILLA-DUB/',"],
+]);
+
+replaceRequired("packages/web/index.html", [
+  ['<html lang="en">', '<html lang="ar" dir="rtl">'],
+  ["<title>Dubbltake – Play online now</title>", "<title>GODZILLA DUB — دبلجها واضحك</title>"],
+  ["A free party game for dubbing scenes with friends. Play it in your browser now! Peer-to-peer so all your dubs stay between you and your friends.", "لعبة دبلجة جماعية مجانية في المتصفح. اجمع أصحابك ووزّعوا الشخصيات وسجّلوا أصواتكم."],
+  ['<link rel="canonical" href="https://dubbltake.io/" />', '<link rel="canonical" href="https://ujgnhjhh-source.github.io/GODZILLA-DUB/" />'],
+  ['content="dubbltake.io"', 'content="GODZILLA DUB"'],
+  ['content="https://dubbltake.io/"', 'content="https://ujgnhjhh-source.github.io/GODZILLA-DUB/"'],
+  ['content="Dubbltake – Play online now"', 'content="GODZILLA DUB — دبلجها واضحك"'],
+  ['content="https://dubbltake.io/og-image.png"', 'content="https://ujgnhjhh-source.github.io/GODZILLA-DUB/og-image.png"'],
+]);
+
+replaceRequired("packages/web/src/ui/AppFrame.tsx", [
+  ['<span className="dt-wordmark-a">dubbl</span>\n      <span className="dt-wordmark-b">take</span>\n      <span className="dt-wordmark-c">.io</span>', '<span className="dt-wordmark-a">GODZILLA</span>\n      <span className="dt-wordmark-b">DUB</span>'],
+]);
+
+replaceRequired("packages/web/src/screens/Landing.tsx", [
+  ["Dub over movie scenes with friends", "دبلج المشاهد مع أصحابك"],
+  ["A free party game in your browser: pick a scene, record your lines, then watch everyone's takes play as one dub.", "لعبة دبلجة جماعية مجانية: اختر مشهداً، وزّع الشخصيات، سجّل بصوتك، ثم شاهدوا النتيجة معاً."],
+  ["Your name", "اسمك"],
+  ['placeholder="Nickname"', 'placeholder="اسم اللاعب"'],
+  ["Join a friend", "انضم إلى أصحابك"],
+  ["Shuffle", "تغيير عشوائي"],
+  ['{editing ? "Done" : "Edit"}', '{editing ? "تم" : "تعديل"}'],
+  ["Add your name first, so friends know it's you.", "اكتب اسمك أولاً ليعرف أصحابك أنك أنت."],
+]);
+
+replaceRequired("packages/web/src/screens/Lobby.tsx", [
+  ['{ id: "mode", label: "Game Mode" }', '{ id: "mode", label: "وضع اللعب" }'],
+  ['{ id: "settings", label: "Game Settings" }', '{ id: "settings", label: "إعدادات اللعبة" }'],
+  ['const label = !isHost ? "Leave" : confirming ? "Sure? Close it" : "Close lobby"', 'const label = !isHost ? "مغادرة" : confirming ? "متأكد؟ أغلقها" : "إغلاق الغرفة"'],
+  ['{ value: "vote", label: "Pick",', '{ value: "vote", label: "اختيار",'],
+  ['{ value: "random", label: "Random",', '{ value: "random", label: "عشوائي",'],
+  ['{ value: "timed", label: "Timed",', '{ value: "timed", label: "بوقت",'],
+  ['{ value: "untimed", label: "Untimed",', '{ value: "untimed", label: "بدون وقت",'],
+  ['name="Roles"', 'name="الشخصيات"'],
+  ['name="Recording"', 'name="التسجيل"'],
+]);
+
+const cssPath = "packages/web/src/index.css";
+let css = read(cssPath);
+css += `\n\n/* GODZILLA DUB Arabic-first layout */\nhtml[dir="rtl"] { direction: rtl; }\nhtml[dir="rtl"] body { direction: rtl; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }\n`;
+write(cssPath, css);
+fs.writeFileSync(path.join(root, "packages/web/public/.nojekyll"), "");
+console.log("Patched pinned MIT-licensed Dubbltake source for GODZILLA DUB.");
