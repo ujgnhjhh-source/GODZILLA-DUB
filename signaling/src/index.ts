@@ -18,7 +18,7 @@ type Packet =
   | { type: "presence" }
   | { type: "leave" };
 
-const MAX_PLAYERS = 8;
+const MAX_PLAYERS = 7; // host counts as one of the eight total participants
 const MAX_SIGNAL_BYTES = 48 * 1024;
 
 export default {
