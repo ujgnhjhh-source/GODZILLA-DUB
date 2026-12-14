@@ -339,8 +339,7 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
    '        id="godzilla-scene-file"\n        className="ed-native-file-input"\n        onChange={(e) => {'],
   ['                <button\n                  type="button"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}\n                  disabled={loading}\n                  onClick={() => inputRef.current?.click()}',
    '                <label\n                  htmlFor="godzilla-scene-file"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}'],
-  ['                </button>\n              </section>',
-   '                </label>\n              </section>'],
+  ['</button>', '</label>'],
 ]);
 fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), `
 /* GODZILLA DUB: direct Android file-picker activation and refreshed non-green CTA. */
