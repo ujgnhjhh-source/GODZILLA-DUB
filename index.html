@@ -4,16 +4,88 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#11111b"><title>GODZILLA DUB</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#39234b,#11111b 55%);color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:22px}.wrap{width:min(680px,100%);text-align:center}.logo{font-size:20px;font-weight:900;letter-spacing:2px}.logo b{color:#caff4a}.monster{font-size:70px;margin:30px 0 8px}h1{font-size:clamp(34px,8vw,56px);margin:8px 0}p{color:#b9b8c9;line-height:1.8}.panel{background:#20202d;border:1px solid #414154;border-radius:22px;padding:22px;margin-top:22px;text-align:right}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}button,input{font:inherit;border-radius:12px;padding:14px;border:0;width:100%}button{background:#caff4a;color:#171717;font-weight:800;cursor:pointer}button.alt{background:#343446;color:white}input{background:#11111b;border:1px solid #515166;color:white;text-align:center;margin:12px 0}#room{display:none}.code{font-size:28px;letter-spacing:5px;color:#caff4a;font-weight:900}.note{font-size:13px;background:#332a1b;border:1px solid #70552d;color:#ffe4a8;border-radius:12px;padding:13px;margin-top:18px}@media(max-width:520px){.actions{grid-template-columns:1fr}}
-</style></head>
-<body><main class="wrap"><div class="logo">🦖 GODZILLA <b>DUB</b></div><div class="monster">🎙️🦖</div><h1>دبلجها… <span style="color:#caff4a">واضحك!</span></h1><p>اجمع أصحابك وابدأوا ليلة دبلجة كوميدية.</p>
-<section class="panel"><h2>إنشاء غرفة</h2><p>أنشئ رمزاً تجريبياً وشاركه مع أصحابك.</p><button id="create">إنشاء غرفة</button><hr style="border-color:#414154;margin:20px 0"><h2>دخول غرفة</h2><input id="joinCode" maxlength="6" placeholder="اكتب رمز الغرفة"><button class="alt" id="join">دخول تجريبي</button></section>
-<section class="panel" id="room"><h2>رمز الغرفة</h2><div class="code" id="code"></div><button id="copy">نسخ الرمز</button><p id="status">هذه معاينة محلية فقط؛ الاتصال الحقيقي بالأصدقاء لم يُفعّل بعد.</p></section>
-<div class="note">نسخة أولية للواجهة فقط. اللعب الجماعي ومزامنة الفيديو وتسجيل أصوات اللاعبين تحتاج خدمة اتصال خلفية وسيتم بناؤها في المراحل التالية.</div></main>
+:root{--lime:#caff4a;--bg:#11111b;--panel:#20202d;--muted:#b9b8c9;--line:#414154}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#39234b,var(--bg) 55%);color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:20px}.wrap{width:min(720px,100%);text-align:center}.logo{font-size:20px;font-weight:900;letter-spacing:2px}.logo b,.accent{color:var(--lime)}.monster{font-size:64px;margin:25px 0 5px}h1{font-size:clamp(32px,8vw,54px);margin:8px 0}p{color:var(--muted);line-height:1.8}.panel{background:#20202ddd;border:1px solid var(--line);border-radius:22px;padding:21px;margin-top:18px;text-align:right;box-shadow:0 16px 45px #0003}.field{margin:12px 0}label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}button,input{font:inherit;border-radius:12px;padding:14px;border:0;width:100%}input{background:#11111b;border:1px solid #515166;color:white;text-align:center}button{background:var(--lime);color:#171717;font-weight:850;cursor:pointer}button:disabled{opacity:.5;cursor:wait}button.alt{background:#343446;color:white;border:1px solid #515166}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{font-size:13px;color:var(--muted)}#room{display:none}.roomhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.code{font-size:26px;letter-spacing:5px;color:var(--lime);font-weight:950}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.player{background:#292938;border:1px solid #444457;border-radius:13px;padding:12px;text-align:center}.player small{display:block;color:var(--muted);margin-top:4px}.status{font-size:13px;line-height:1.7;border-radius:12px;background:#171722;padding:12px;color:#d9d8e5;margin-top:12px}.status.error{color:#ffc0c0;border:1px solid #754444}.note{font-size:12px;background:#332a1b;border:1px solid #70552d;color:#ffe4a8;border-radius:12px;padding:13px;margin-top:18px;line-height:1.7}.hidden{display:none!important}footer{color:#77768a;font-size:12px;padding:25px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="logo">🦖 GODZILLA <b>DUB</b></div><div class="monster">🎙️🦖</div>
+<h1>دبلجها… <span class="accent">واضحك!</span></h1><p>اجمع أصحابك وابدأوا ليلة دبلجة كوميدية.</p>
+<section class="panel" id="lobby">
+<div class="field"><label for="playerName">اسمك داخل اللعبة</label><input id="playerName" maxlength="18" placeholder="مثلاً: قودزلا"></div>
+<div class="grid"><button id="create">إنشاء غرفة حقيقية</button><div><input id="joinCode" maxlength="6" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="alt" id="join">انضمام للغرفة</button></div></div>
+<p class="muted">الغرفة تدعم المضيف و7 لاعبين إضافيين. تحتاج اتصال إنترنت ومتصفح حديث.</p>
+</section>
+<section class="panel hidden" id="room">
+<div class="roomhead"><div><div class="muted">رمز الغرفة — شاركه مع أصحابك</div><div class="code" id="code">------</div></div><button class="alt" style="width:auto" id="copy">نسخ الرمز</button></div>
+<h3>👥 اللاعبين <span class="muted" id="count">1/8</span></h3><div class="players" id="players"></div>
+<div class="grid"><button id="share">مشاركة الدعوة</button><button class="alt" id="leave">مغادرة الغرفة</button></div>
+<div class="status" id="status" role="status">جارٍ الاتصال…</div>
+</section>
+<div class="note">هذه أول نسخة للغرف عبر WebRTC: يتصل اللاعبون مباشرةً ببعضهم، ويستخدم الموقع خادم PeerJS العام للتعارف فقط. قد تفشل بعض الشبكات التي تحتاج TURN؛ لا يوجد حتى الآن فيديو مشترك أو تسجيل دبلجة. لا تشارك رمز غرفة خاصة مع الغرباء.</div>
+<footer>GODZILLA DUB © 2026</footer>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
-const el=id=>document.getElementById(id);let code='';
-function openRoom(c){code=c;el('code').textContent=c;el('room').style.display='block';el('room').scrollIntoView({behavior:'smooth'});}
-el('create').onclick=()=>openRoom(Math.random().toString(36).slice(2,8).toUpperCase());
-el('join').onclick=()=>{const c=el('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){alert('اكتب رمزاً من 6 خانات');return;}openRoom(c);el('status').textContent='عرض تجريبي للرمز فقط، لم يتم الاتصال بالمضيف بعد.';};
-el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);el('copy').textContent='تم النسخ ✓';}catch(e){el('copy').textContent=code;}};
+(()=> {
+const $=id=>document.getElementById(id);
+let peer=null,host=false,roomCode='',myName='',hostConn=null;
+const connections=new Map(),members=new Map();
+const setStatus=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error)};
+const safeName=()=>($('playerName').value.trim().slice(0,18)||'لاعب');
+const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+const peerId=code=>'gdz-room-'+code.toLowerCase();
+function render(){
+ const list=[...members.values()];
+ $('count').textContent=list.length+'/8';
+ $('players').innerHTML='';
+ list.forEach((p,i)=>{const el=document.createElement('div');el.className='player';const strong=document.createElement('strong');strong.textContent=(i===0?'👑 ':'🎤 ')+p.name;const small=document.createElement('small');small.textContent=i===0?'المضيف':'متصل';el.append(strong,small);$('players').append(el);});
+}
+function showRoom(code){$('lobby').classList.add('hidden');$('room').classList.remove('hidden');$('code').textContent=code;}
+function reset(){try{connections.forEach(c=>c.close());}catch(e){}connections.clear();members.clear();if(peer){peer.destroy();peer=null;}hostConn=null;host=false;roomCode='';$('room').classList.add('hidden');$('lobby').classList.remove('hidden');$('joinCode').value='';}
+function broadcast(data,exceptId){connections.forEach((c,id)=>{if(id!==exceptId&&c.open)c.send(data);});}
+function addGuest(conn,name){
+ if(!host)return;
+ if(members.size>=8){conn.send({type:'full'});conn.close();return;}
+ members.set(conn.peer,{name:name||'لاعب'});connections.set(conn.peer,conn);
+ conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,name:p.name})),hostId:peer.id});
+ broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))},conn.peer);
+ render();setStatus('اتصل '+(name||'لاعب')+' بالغرفة بنجاح.');
+ conn.on('data',data=>{if(data&&data.type==='rename'){members.set(conn.peer,{name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();}});
+ conn.on('close',()=>{members.delete(conn.peer);connections.delete(conn.peer);broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();setStatus('غادر لاعب الغرفة.');});
+}
+function initPeer(id){
+ return new Promise((resolve,reject)=>{
+  if(!window.Peer){reject(new Error('تعذر تحميل مكتبة الاتصال. حدّث الصفحة أو جرّب متصفحاً آخر.'));return;}
+  peer=new Peer(id,{debug:1});
+  const timer=setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بخادم الغرف. جرّب مرة ثانية.')),15000);
+  peer.on('open',pid=>{clearTimeout(timer);resolve(pid);});
+  peer.on('error',err=>{clearTimeout(timer);reject(new Error(err.type==='unavailable-id'?'هذا الرمز مستخدم حالياً. أنشئ غرفة جديدة.':err.type==='peer-unavailable'?'الغرفة غير موجودة أو انتهت. تأكد من الرمز.':'تعذر الاتصال ('+err.type+'). جرّب شبكة أخرى أو أعد المحاولة.'));});
+  peer.on('connection',conn=>{if(host){conn.on('open',()=>{conn.on('data',data=>{if(data&&data.type==='join')addGuest(conn,String(data.name||'لاعب').slice(0,18));});});}});
+ });
+}
+$('create').onclick=async()=>{
+ if(peer)return;host=true;myName=safeName();roomCode=makeCode();$('create').disabled=true;setStatus('جارٍ إنشاء الغرفة والاتصال…');showRoom(roomCode);
+ try{await initPeer(peerId(roomCode));members.set(peer.id,{name:myName});render();setStatus('غرفتك جاهزة! أرسل الرمز لأصحابك.');}
+ catch(e){setStatus(e.message,true);if(peer){peer.destroy();peer=null;}host=false;$('room').classList.add('hidden');$('lobby').classList.remove('hidden');}
+ finally{$('create').disabled=false;}
+};
+$('join').onclick=async()=>{
+ if(peer)return;myName=safeName();roomCode=$('joinCode').value.trim().toUpperCase();
+ if(!/^[A-Z0-9]{6}$/.test(roomCode)){alert('اكتب رمزاً من 6 خانات.');return;}
+ $('join').disabled=true;showRoom(roomCode);setStatus('جارٍ الاتصال بالمضيف…');
+ try{await initPeer();hostConn=peer.connect(peerId(roomCode),{reliable:true});hostConn.on('open',()=>hostConn.send({type:'join',name:myName}));hostConn.on('data',data=>{
+  if(data.type==='full'){setStatus('الغرفة ممتلئة. الحد الأقصى 8 لاعبين.',true);return;}
+  if(data.type==='welcome'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();setStatus('انضممت للغرفة بنجاح!');}
+  if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();}
+ });hostConn.on('close',()=>setStatus('انقطع اتصالك بالمضيف.',true));}
+ catch(e){setStatus(e.message,true);if(peer){peer.destroy();peer=null;}$('room').classList.add('hidden');$('lobby').classList.remove('hidden');}
+ finally{$('join').disabled=false;}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$('copy').textContent='تم النسخ ✓';}catch(e){setStatus('رمز الغرفة: '+roomCode);}};
+$('share').onclick=async()=>{const text='انضم إلى غرفة GODZILLA DUB! الرمز: '+roomCode+' — https://ujgnhjhh-source.github.io/GODZILLA-DUB/';try{if(navigator.share)await navigator.share({title:'GODZILLA DUB',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الدعوة والرمز.');}}catch(e){}};
+$('leave').onclick=()=>reset();
+window.addEventListener('beforeunload',()=>{if(peer)peer.destroy();});
+})();
 </script></body></html>
