@@ -62,7 +62,7 @@ function initPeer(id){
   const timer=setTimeout(()=>reject(new Error('انتهت مهلة الاتصال بخادم الغرف. جرّب مرة ثانية.')),15000);
   peer.on('open',pid=>{clearTimeout(timer);resolve(pid);});
   peer.on('error',err=>{clearTimeout(timer);reject(new Error(err.type==='unavailable-id'?'هذا الرمز مستخدم حالياً. أنشئ غرفة جديدة.':err.type==='peer-unavailable'?'الغرفة غير موجودة أو انتهت. تأكد من الرمز.':'تعذر الاتصال ('+err.type+'). جرّب شبكة أخرى أو أعد المحاولة.'));});
-  peer.on('connection',conn=>{if(host){conn.on('open',()=>{conn.on('data',data=>{if(data&&data.type==='join')addGuest(conn,String(data.name||'لاعب').slice(0,18));});});}});
+  peer.on('connection',conn=>{if(host){conn.on('data',data=>{if(data&&data.type==='join')addGuest(conn,String(data.name||'لاعب').slice(0,18));});conn.on('error',err=>setStatus('مشكلة في اتصال لاعب: '+(err.type||'connection-error'),true));}});
  });
 }
 $('create').onclick=async()=>{
@@ -75,11 +75,20 @@ $('join').onclick=async()=>{
  if(peer)return;myName=safeName();roomCode=$('joinCode').value.trim().toUpperCase();
  if(!/^[A-Z0-9]{6}$/.test(roomCode)){alert('اكتب رمزاً من 6 خانات.');return;}
  $('join').disabled=true;showRoom(roomCode);setStatus('جارٍ الاتصال بالمضيف…');
- try{await initPeer();hostConn=peer.connect(peerId(roomCode),{reliable:true});hostConn.on('open',()=>hostConn.send({type:'join',name:myName}));hostConn.on('data',data=>{
-  if(data.type==='full'){setStatus('الغرفة ممتلئة. الحد الأقصى 8 لاعبين.',true);return;}
-  if(data.type==='welcome'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();setStatus('انضممت للغرفة بنجاح!');}
-  if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();}
- });hostConn.on('close',()=>setStatus('انقطع اتصالك بالمضيف.',true));}
+ try{
+  await initPeer();
+  hostConn=peer.connect(peerId(roomCode),{reliable:true});
+  let joined=false;
+  const joinTimer=setTimeout(()=>{if(!joined)setStatus('لم يصلنا رد من المضيف خلال 20 ثانية. تأكد أن غرفة خويك ما زالت مفتوحة وأن الرمز صحيح، ثم جرّب من جديد.',true);},20000);
+  hostConn.on('open',()=>{hostConn.send({type:'join',name:myName});setStatus('اتصلنا بالمضيف، ننتظر تأكيد دخولك…');});
+  hostConn.on('data',data=>{
+   if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى 8 لاعبين.',true);return;}
+   if(data.type==='welcome'){joined=true;clearTimeout(joinTimer);members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();setStatus('انضممت للغرفة بنجاح!');}
+   if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();}
+  });
+  hostConn.on('error',err=>{clearTimeout(joinTimer);setStatus('فشل الاتصال بالغرفة: '+(err.type||'connection-error')+'. جرّب شبكة أخرى أو أعد المحاولة.',true);});
+  hostConn.on('close',()=>{clearTimeout(joinTimer);setStatus('انقطع اتصالك بالمضيف قبل اكتمال الانضمام أو بعده.',true);});
+ }
  catch(e){setStatus('تعذر الانضمام: '+e.message+' — بقيت في شاشة الغرفة لتشاهد الخطأ.',true);if(peer){peer.destroy();peer=null;}}
  finally{$('join').disabled=false;}
 };
