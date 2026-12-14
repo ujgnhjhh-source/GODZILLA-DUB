@@ -259,3 +259,51 @@ replaceRequired("packages/web/src/download/DubList.tsx", [
 replaceRequired("packages/web/src/download/DownloadDub.tsx", [
   ['<span className="dl-done">Saved!</span>', '<span className="dl-done">{autoSave ? "Saved!" : "Ready to save"}</span>'],
 ]);
+
+
+// GODZILLA DUB: allow a player to delete their own take during the dubbing phase.
+replaceRequired("packages/shared/src/actions.ts", [
+  ['export interface SetDoneDubbingIntent {', 'export interface DeleteTakeIntent { type: "DELETE_TAKE"; clipId: string }\n\nexport interface SetDoneDubbingIntent {'],
+  ['  | SubmitTakeIntent\n  | SetDoneDubbingIntent', '  | SubmitTakeIntent\n  | DeleteTakeIntent\n  | SetDoneDubbingIntent'],
+  ['export interface TakeReceivedAction {', 'export interface TakeDeletedAction { type: "TAKE_DELETED"; clipId: string }\n\nexport interface TakeReceivedAction {'],
+  ['  | TakeReceivedAction\n  | StartRevealAction', '  | TakeReceivedAction\n  | TakeDeletedAction\n  | StartRevealAction'],
+]);
+replaceRequired("packages/shared/src/reducer.ts", [
+  ['    case "TAKE_RECEIVED":\n      return { ...state, dubs: { ...state.dubs, [action.clipId]: action.dub } }',
+   '    case "TAKE_RECEIVED":\n      return { ...state, dubs: { ...state.dubs, [action.clipId]: action.dub } }\n\n    case "TAKE_DELETED": {\n      const dubs = { ...state.dubs }; delete dubs[action.clipId]; return { ...state, dubs };\n    }'],
+]);
+replaceRequired("packages/shared/src/take-store.ts", [
+  ['  clear(): void {\n    this.byClip.clear()\n  }',
+   '  delete(clipId: string): void { this.byClip.delete(clipId) }\n\n  clear(): void {\n    this.byClip.clear()\n  }'],
+]);
+replaceRequired("packages/shared/src/take-uploader.ts", [
+  ['  /**\n   * Cancels pending resends and timeouts. Not final:',
+   '  /** Invalidates an in-flight or queued take after the player deletes it. */\n  remove(clipId: string): void {\n    this.generations.set(clipId, (this.generations.get(clipId) ?? 0) + 1)\n    this.cancelResend(clipId)\n    this.entries.delete(clipId)\n    this.onChange()\n  }\n\n  /**\n   * Cancels pending resends and timeouts. Not final:'],
+]);
+replaceRequired("packages/shared/src/game-client.ts", [
+  ['  /** Offers a take that failed to send again, getting it ready again first if it never got that far. */',
+   '  /** Deletes this player\'s current take of a line and asks the host to remove it from the shared round. */\n  deleteTake(clipId: string): void {\n    if (this.closed || this.view.state?.phase !== "dubbing" || !this.ownId) return\n    this.ownTakes.delete(`${this.roundIndex}:${clipId}`)\n    this.preparers.delete(clipId)\n    this.uploader.remove(clipId)\n    this.session.submit({ type: "DELETE_TAKE", clipId })\n  }\n\n  /** Offers a take that failed to send again, getting it ready again first if it never got that far. */'],
+]);
+replaceRequired("packages/shared/src/host-session.ts", [
+  ['      case "SUBMIT_TAKE":\n        return this.receiveTake(senderId, intent, (sha256, maxBytes) => {',
+   '      case "DELETE_TAKE":\n        return this.deleteTake(senderId, intent.clipId)\n      case "SUBMIT_TAKE":\n        return this.receiveTake(senderId, intent, (sha256, maxBytes) => {'],
+  ['  /**\n   * A take of one of the player\'s lines. Checks what it can straight away,',
+   '  /** Removes only the sender\'s own line while the dubbing phase is still open. */\n  private deleteTake(playerId: PlayerId, clipId: unknown): void {\n    if (this.state.phase !== "dubbing" || typeof clipId !== "string" || clipId.length > 128) return\n    const role = roleOfClip(this.state, clipId)\n    if (!role || !this.state.cast.some((c) => c.roleId === role.id && c.playerId === playerId)) return\n    if (this.state.dubbing?.done.includes(playerId)) return\n    this.takesInFlight.delete(clipId)\n    const old = this.state.dubs[clipId]\n    if (!old || old.playerId !== playerId) return\n    this.dispatch({ type: "TAKE_DELETED", clipId })\n    if (!Object.values(allDubs(this.state)).some((d) => d.sha256 === old.sha256)) this.takeFiles.delete(old.sha256)\n  }\n\n  /**\n   * A take of one of the player\'s lines. Checks what it can straight away,'],
+]);
+replaceRequired("packages/web/src/screens/DubbingDesk.tsx", [
+  ['  const [confirmFinish, setConfirmFinish] = useState(false)',
+   '  const [confirmFinish, setConfirmFinish] = useState(false)\n  const [confirmDelete, setConfirmDelete] = useState(false)'],
+  ['  function listen() {\n    if (!line || !take) return',
+   '  function deleteCurrentTake() {\n    if (!line || !take) return\n    client.deleteTake(line.id)\n    setTakes((prev) => { const next = new Map(prev); next.delete(line.id); return next })\n    setConfirmDelete(false)\n    setMessage("Recording deleted. You can record this line again.")\n  }\n\n  function listen() {\n    if (!line || !take) return'],
+  ['          <IconButton icon="play" label="Listen" caption disabled={busy || !take} onClick={listen} clickSound={false} />',
+   '          <IconButton icon="play" label="Listen" caption disabled={busy || !take} onClick={listen} clickSound={false} />\n          {take && <IconButton icon="trash" label={confirmDelete ? "Confirm delete" : "Delete recording"} caption variant="red" disabled={busy} onClick={() => confirmDelete ? deleteCurrentTake() : setConfirmDelete(true)} clickSound={false} />}'],
+  ['      {confirmFinish && (',
+   '      {confirmDelete && take && (\n        <div className="dt-desk-confirm" role="alertdialog" aria-label="Delete this recording?">\n          <p><strong>Delete this recording?</strong> This removes your take from the shared round. You can record it again.</p>\n          <div className="dt-desk-confirm-actions">\n            <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)} clickSound={false}>Cancel</Button>\n            <Button variant="red" size="sm" onClick={deleteCurrentTake} clickSound={false}>Delete recording</Button>\n          </div>\n        </div>\n      )}\n\n      {confirmFinish && ('],
+]);
+replaceOptional("packages/web/src/i18n.tsx", [
+  ['  "Delete line": "حذف الجملة",', '  "Delete line": "حذف الجملة",\n  "Delete recording": "حذف التسجيل",\n  "Confirm delete": "تأكيد الحذف",\n  "Recording deleted. You can record this line again.": "تم حذف التسجيل. يمكنك تسجيل هذه الجملة مجدداً.",\n  "Delete this recording?": "هل تريد حذف هذا التسجيل؟",'],
+]);
+replaceRequired("packages/web/src/i18n.tsx", [
+  ['style={{ position: "fixed", zIndex: 10000, top: "12px", right: "12px",',
+   'style={{ position: "fixed", zIndex: 10000, top: "max(12px, env(safe-area-inset-top))", left: "max(12px, env(safe-area-inset-left))", right: "auto",'],
+]);
