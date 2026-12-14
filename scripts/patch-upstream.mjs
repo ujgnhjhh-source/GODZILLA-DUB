@@ -216,3 +216,35 @@ fs.writeFileSync(i18nPath, i18nSource.replace(translationBlock[0], uniqueBlock))
 // Mobile editor usability improvements for phones and tablets.
 const editorCssPath = path.join(root, "packages/web/src/scene-editor/editor.css");
 fs.appendFileSync(editorCssPath, "\n/* GODZILLA DUB: mobile-first editor layout and touch targets. */\n@media (max-width: 760px) {\n  .dt-editor-page { padding: 12px; border-radius: 14px; }\n  .ed, .ed-launcher { gap: 12px; }\n  .ed-launcher { padding: 8px 0 16px; }\n  .ed-title { font-size: clamp(26px, 7vw, 36px); }\n  .ed-launcher-head { align-items: flex-start; }\n  .ed-privacy-pill { font-size: 11px; }\n  .ed-workspace { padding: 12px; }\n  .ed-dropzone { min-height: 190px; padding: 18px 12px; }\n  .ed-top { flex-wrap: wrap; align-items: stretch; }\n  .ed-titles { flex: 1 1 100%; }\n  .ed-name { width: 100%; max-width: 100%; font-size: 27px; }\n  .ed-source { width: 100%; }\n  .ed-top-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }\n  .ed-quality { align-items: stretch; width: 100%; margin-top: 0; }\n  .ed-quality-row { flex-wrap: wrap; }\n  .ed-quality-hint { text-align: start; }\n  .ed-stage {\n    display: flex;\n    flex-direction: column;\n    height: auto;\n    min-height: 0;\n    gap: 10px;\n  }\n  .ed-screen { width: 100%; height: clamp(190px, 34vh, 300px); min-height: 190px; flex: none; }\n  .ed-list { min-height: 130px; max-height: 240px; }\n  .ed-list-items { max-height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; }\n  .ed-transport { flex-wrap: wrap; gap: 8px; }\n  .ed-message { flex: 1 1 100%; white-space: normal; }\n  .ed-hint { display: none; }\n  .ed-timeline { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }\n  .ed-track { min-width: 520px; }\n  .ed-ruler, .ed-thumb-strip { min-width: 520px; }\n  .ed-interval-editor { gap: 10px; }\n  .ed-ie-row { flex-wrap: wrap; align-items: center; gap: 8px; }\n  .ed-time { flex: 1 1 120px; min-width: 0; }\n  .ed-time-label { min-width: 0; }\n  .ed-time-input.dt-input { width: 100%; min-width: 0; }\n  .ed-ie-length { margin-inline-start: auto; }\n  .ed-ie-actions { display: flex; flex-wrap: wrap; gap: 6px; }\n  .ed-ie-roles { flex-wrap: wrap; }\n  .ed-role-pick { min-height: 40px; }\n  .ed-zoom { overflow: hidden; }\n  .ed-zoom-handle { width: 20px; height: 42px; margin-top: -21px; }\n  .ed-thumb-marker { width: 30px; height: 24px; }\n  .ed-thumb-strip { height: 24px; }\n  .ed-trim-panel { padding: 12px; }\n  .ed-trim-panel-head, .ed-trim-panel-actions { flex-wrap: wrap; }\n  .ed-proc-card { padding: 14px; }\n  .ed-proc-top, .ed-proc-headline, .ed-proc-footer { flex-wrap: wrap; }\n  .ed-stepper-list { gap: 4px; }\n  .ed-stage-dot { width: 34px; height: 34px; }\n  .ed-stage-label { font-size: 11px; }\n  .ed-url-import { min-width: 0; }\n  .ed-url-import input { min-width: 0; width: 100%; }\n  .ed-url-import form { width: 100%; }\n  .ed-url-import button { min-height: 42px; }\n}\n@media (max-width: 420px) {\n  .dt-editor-page { padding: 9px; }\n  .ed-stage-dot { width: 29px; height: 29px; }\n  .ed-stage-label { font-size: 10px; }\n  .ed-ie-row { align-items: stretch; }\n  .ed-time { flex-basis: calc(50% - 6px); }\n  .ed-time-input.dt-input { font-size: 16px; }\n  .ed-proc-heading { font-size: 20px; }\n  .ed-roles { gap: 6px; }\n}\n@media (pointer: coarse) {\n  .ed-role-delete, .ed-lock, .ed-thumb-marker, .ed-zoom-handle,\n  .ed-interval, .ed-quality-opt, .ed-role-pick {\n    touch-action: manipulation;\n  }\n  .ed-role-delete, .ed-lock { min-width: 40px; min-height: 40px; }\n  .ed-thumb-marker { min-width: 32px; min-height: 28px; }\n}\n");
+
+
+// GODZILLA DUB: opt-in video saving and manual/automatic temporary-export cleanup.
+replaceRequired("packages/web/src/download/DownloadDub.tsx", [
+  ['import type { ReactNode } from "react"', 'import { useState, type ReactNode } from "react"'],
+  ['export function DownloadDub({ dub, scene, getTake, compact = false, label }: DownloadDubProps) {',
+   'export function DownloadDub({ dub, scene, getTake, compact = false, label }: DownloadDubProps) {\n  const [autoSave, setAutoSave] = useState(() => localStorage.getItem("godzilla-dub-auto-save") === "true")'],
+  ['      {!compact && <h3 className="dl-title">Keep it</h3>}',
+   '      <label className="godzilla-save-choice"><input type="checkbox" checked={autoSave} onChange={(event) => { const enabled = event.target.checked; setAutoSave(enabled); localStorage.setItem("godzilla-dub-auto-save", String(enabled)) }} /> <span>حفظ الفيديو تلقائياً على جهازي / Auto-save video to my device</span></label>\n      {!compact && <h3 className="dl-title">Keep it</h3>'],
+]);
+replaceRequired("packages/web/src/download/dub-downloads.ts", [
+  ['      this.save(url, entry.request.fileName)',
+   '      if (typeof localStorage !== "undefined" && localStorage.getItem("godzilla-dub-auto-save") === "true") this.save(url, entry.request.fileName)'],
+]);
+replaceRequired("packages/web/src/download/DubList.tsx", [
+  ['import { DownloadDub } from "./DownloadDub"',
+   'import { DownloadDub } from "./DownloadDub"\nimport { useDubDownloads } from "./dub-downloads-context"'],
+  ['export function DubList({ dubs, getTake }: DubListProps) {\n  return (\n    <div className="dl-list">',
+   'export function DubList({ dubs, getTake }: DubListProps) {\n  const downloads = useDubDownloads()\n  return (\n    <>\n      <div className="godzilla-clean-row"><button type="button" onClick={() => downloads.clear()}>تنظيف الفيديوهات المؤقتة الآن / Clear temporary videos</button></div>\n      <div className="dl-list">'],
+  ['    </div>\n  )\n}',
+   '      </div>\n    </>\n  )\n}'],
+]);
+const css = `
+/* GODZILLA DUB: explicit save choice and temporary-export cleanup. */
+.godzilla-save-choice { display:flex; align-items:center; gap:9px; margin:8px 0 12px; color:var(--dt-muted, #aaa); font-size:13px; line-height:1.5; }
+.godzilla-save-choice input { width:18px; height:18px; accent-color:var(--dt-accent, #caff4a); }
+.godzilla-clean-row { display:flex; justify-content:flex-end; margin:8px 0; }
+.godzilla-clean-row button { min-height:38px; padding:7px 12px; border:1px solid rgba(255,255,255,.18); border-radius:10px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.godzilla-clean-row button:active { opacity:.7; }
+`;
+fs.appendFileSync(path.join(root, "packages/web/src/download/download.css"), "\\n" + css);
+console.log("Added opt-in video saving and manual temporary-export cleanup.");
