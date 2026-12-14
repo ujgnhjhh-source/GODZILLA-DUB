@@ -93,7 +93,8 @@ $('join').onclick=async()=>{
  finally{$('join').disabled=false;}
 };
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$('copy').textContent='تم النسخ ✓';}catch(e){setStatus('رمز الغرفة: '+roomCode);}};
-$('share').onclick=async()=>{const text='انضم إلى غرفة GODZILLA DUB! الرمز: '+roomCode+' — https://ujgnhjhh-source.github.io/GODZILLA-DUB/';try{if(navigator.share)await navigator.share({title:'GODZILLA DUB',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الدعوة والرمز.');}}catch(e){}};
+$('share').onclick=async()=>{const invite='https://ujgnhjhh-source.github.io/GODZILLA-DUB/?room='+encodeURIComponent(roomCode);const text='انضم إلى غرفة GODZILLA DUB! افتح الرابط، اكتب اسمك واضغط انضمام: '+invite;try{if(navigator.share)await navigator.share({title:'GODZILLA DUB — دعوة غرفة',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الغرفة الخاص مع الرمز.');}}catch(e){}};
+const inviteCode=new URLSearchParams(window.location.search).get('room');if(inviteCode&&/^[A-Za-z0-9]{6}$/.test(inviteCode)){$('joinCode').value=inviteCode.toUpperCase();$('playerName').focus();$('joinCode').style.borderColor='var(--lime)';$('joinCode').setAttribute('aria-label','رمز الغرفة جاهز من رابط الدعوة');}
 $('leave').onclick=()=>reset();
 window.addEventListener('beforeunload',()=>{if(peer)peer.destroy();});
 })();
