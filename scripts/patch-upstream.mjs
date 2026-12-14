@@ -331,12 +331,37 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
 ]);
 
 
-// GODZILLA DUB: keep the native file input available to mobile browsers.
-// The drop-zone button already calls inputRef.current.click() synchronously;
-// removing the HTML hidden attribute avoids Android WebView/file-picker issues.
+// GODZILLA DUB: rebuild the mobile file chooser around native label activation.
+// The previous 2px input + scripted click was unreliable on Android. A real
+// label activates the associated native file input directly, without JS click().
 replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
-  ['        hidden\n        onChange={(e) => {',
-   '        className="ed-native-file-input"\n        onChange={(e) => {'],
+  ['        className="ed-native-file-input"\n        onChange={(e) => {',
+   '        id="godzilla-scene-file"\n        className="ed-native-file-input"\n        onChange={(e) => {'],
+  ['                <button\n                  type="button"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}\n                  disabled={loading}\n                  onClick={() => inputRef.current?.click()}',
+   '                <label\n                  htmlFor="godzilla-scene-file"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}'],
+  ['                  </span>\n                </button>\n              </section>',
+   '                  </span>\n                </label>\n              </section>'],
 ]);
-fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), "\n/* Mobile native picker: visually hidden but not display:none/hidden. */\n.ed-native-file-input { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: 0.01; z-index: 10; }\n");
-console.log("Made the native video file input available to mobile browsers.");
+fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), `
+/* GODZILLA DUB: direct Android file-picker activation and refreshed non-green CTA. */
+.ed-launcher { position: relative; }
+.ed-native-file-input {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.ed-dropzone { cursor: pointer; }
+.ed-drop-cta {
+  background: #6654d9 !important;
+  border-color: #8c7df0 !important;
+  color: #fff !important;
+}
+.ed-dropzone:focus-visible { outline: 3px solid #a99cff; outline-offset: 4px; }
+`);
+console.log("Rebuilt the scene upload control using native label activation and a purple CTA.");
