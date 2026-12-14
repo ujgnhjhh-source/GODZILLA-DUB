@@ -79,7 +79,7 @@ $('join').onclick=async()=>{
   await initPeer();
   hostConn=peer.connect(peerId(roomCode),{reliable:true});
   let joined=false;
-  const joinTimer=setTimeout(()=>{if(!joined)setStatus('لم يصلنا رد من المضيف خلال 20 ثانية. تأكد أن غرفة خويك ما زالت مفتوحة وأن الرمز صحيح، ثم جرّب من جديد.',true);},20000);
+  const joinTimer=setTimeout(()=>{if(!joined)setStatus('لم يصلنا رد من المضيف خلال دقيقتين. تأكد أن المضيف ما زال داخل الغرفة وأن الرمز صحيح، ثم جرّب من جديد.',true);},120000);
   hostConn.on('open',()=>{hostConn.send({type:'join',name:myName});setStatus('اتصلنا بالمضيف، ننتظر تأكيد دخولك…');});
   hostConn.on('data',data=>{
    if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى 8 لاعبين.',true);return;}
