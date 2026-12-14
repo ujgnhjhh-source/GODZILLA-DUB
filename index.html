@@ -126,9 +126,15 @@ $('confirmJoin').onclick=async()=>{
   const joinTimer=setTimeout(()=>{if(!joined)setStatus('لم يصلنا رد من المضيف خلال دقيقتين. تأكد أن المضيف ما زال داخل الغرفة وأن الرمز صحيح، ثم جرّب من جديد.',true);},120000);
   hostConn.on('open',()=>{hostConn.send({type:'join',name:myName});setStatus('اتصلنا بالمضيف، ننتظر تأكيد دخولك…');});
   hostConn.on('data',data=>{
-   if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى 8 لاعبين.',true);return;}
-   if(data.type==='welcome'){joined=true;clearTimeout(joinTimer);members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();setStatus('انضممت للغرفة بنجاح!');}
-   if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name}));render();}
+   if(!data)return;
+   if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى '+maxPlayers+' لاعبين.',true);return;}
+   if(data.type==='welcome'){joined=true;clearTimeout(joinTimer);maxPlayers=data.maxPlayers||8;members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();if(data.clip)applyClip(data.clip,data.clipKind);setStatus('انضممت للغرفة بنجاح!');}
+   if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();}
+   if(data.type==='clip'){applyClip(data.url,data.clipKind);setStatus('تم تحميل المشهد من المضيف.');}
+   if(data.type==='videoSync')applyVideoSync(data);
+   if(data.type==='roleUpdate'){members.set(data.player,{...members.get(data.player),role:data.role});render();}
+   if(data.type==='voteResults'){$('voteResults').textContent='النتائج: '+Object.entries(data.counts).map(([id,n])=>(members.get(id)?.name||'لاعب')+' '+n+' صوت').join(' — ');}
+   if(data.type==='sharedRecording')storeRecording(data);
   });
   hostConn.on('error',err=>{clearTimeout(joinTimer);setStatus('فشل الاتصال بالغرفة: '+(err.type||'connection-error')+'. جرّب شبكة أخرى أو أعد المحاولة.',true);});
   hostConn.on('close',()=>{clearTimeout(joinTimer);setStatus('انقطع اتصالك بالمضيف قبل اكتمال الانضمام أو بعده.',true);});
