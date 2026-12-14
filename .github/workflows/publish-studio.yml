@@ -1,0 +1,36 @@
+name: Publish GODZILLA DUB Studio preview
+on:
+  push:
+    branches: [rebuild/godzilla-studio]
+    paths:
+      - 'studio/**'
+      - '.github/workflows/publish-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish-studio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated studio route
+        run: |
+          set -euo pipefail
+          mkdir -p site/studio
+          cp studio/index.html site/studio/index.html
+          test -s site/studio/index.html
+          grep -q 'GODZILLA DUB' site/studio/index.html
+      - name: Publish studio route without replacing the main site
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: main
+          publish_dir: site
+          keep_files: true
+          commit_message: "Deploy GODZILLA DUB Studio preview"
+      - name: Verify deployed studio
+        run: |
+          set -euo pipefail
+          URL="https://ujgnhjhh-source.github.io/GODZILLA-DUB/studio/"
+          curl --fail --silent --show-error --location --retry 10 --retry-all-errors --retry-delay 3 "$URL" -o /tmp/studio.html
+          grep -q 'استوديو الفيديو' /tmp/studio.html
