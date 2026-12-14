@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11111b"><title>GODZILLA DUB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#39234b,#11111b 55%);color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;padding:22px}.wrap{width:min(680px,100%);text-align:center}.logo{font-size:20px;font-weight:900;letter-spacing:2px}.logo b{color:#caff4a}.monster{font-size:70px;margin:30px 0 8px}h1{font-size:clamp(34px,8vw,56px);margin:8px 0}p{color:#b9b8c9;line-height:1.8}.panel{background:#20202d;border:1px solid #414154;border-radius:22px;padding:22px;margin-top:22px;text-align:right}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}button,input{font:inherit;border-radius:12px;padding:14px;border:0;width:100%}button{background:#caff4a;color:#171717;font-weight:800;cursor:pointer}button.alt{background:#343446;color:white}input{background:#11111b;border:1px solid #515166;color:white;text-align:center;margin:12px 0}#room{display:none}.code{font-size:28px;letter-spacing:5px;color:#caff4a;font-weight:900}.note{font-size:13px;background:#332a1b;border:1px solid #70552d;color:#ffe4a8;border-radius:12px;padding:13px;margin-top:18px}@media(max-width:520px){.actions{grid-template-columns:1fr}}
+</style></head>
+<body><main class="wrap"><div class="logo">🦖 GODZILLA <b>DUB</b></div><div class="monster">🎙️🦖</div><h1>دبلجها… <span style="color:#caff4a">واضحك!</span></h1><p>اجمع أصحابك وابدأوا ليلة دبلجة كوميدية.</p>
+<section class="panel"><h2>إنشاء غرفة</h2><p>أنشئ رمزاً تجريبياً وشاركه مع أصحابك.</p><button id="create">إنشاء غرفة</button><hr style="border-color:#414154;margin:20px 0"><h2>دخول غرفة</h2><input id="joinCode" maxlength="6" placeholder="اكتب رمز الغرفة"><button class="alt" id="join">دخول تجريبي</button></section>
+<section class="panel" id="room"><h2>رمز الغرفة</h2><div class="code" id="code"></div><button id="copy">نسخ الرمز</button><p id="status">هذه معاينة محلية فقط؛ الاتصال الحقيقي بالأصدقاء لم يُفعّل بعد.</p></section>
+<div class="note">نسخة أولية للواجهة فقط. اللعب الجماعي ومزامنة الفيديو وتسجيل أصوات اللاعبين تحتاج خدمة اتصال خلفية وسيتم بناؤها في المراحل التالية.</div></main>
+<script>
+const el=id=>document.getElementById(id);let code='';
+function openRoom(c){code=c;el('code').textContent=c;el('room').style.display='block';el('room').scrollIntoView({behavior:'smooth'});}
+el('create').onclick=()=>openRoom(Math.random().toString(36).slice(2,8).toUpperCase());
+el('join').onclick=()=>{const c=el('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){alert('اكتب رمزاً من 6 خانات');return;}openRoom(c);el('status').textContent='عرض تجريبي للرمز فقط، لم يتم الاتصال بالمضيف بعد.';};
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code);el('copy').textContent='تم النسخ ✓';}catch(e){el('copy').textContent=code;}};
+</script></body></html>
