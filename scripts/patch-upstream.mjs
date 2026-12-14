@@ -303,11 +303,6 @@ replaceRequired("packages/web/src/screens/DubbingDesk.tsx", [
 replaceOptional("packages/web/src/i18n.tsx", [
   ['  "Delete line": "حذف الجملة",', '  "Delete line": "حذف الجملة",\n  "Delete recording": "حذف التسجيل",\n  "Confirm delete": "تأكيد الحذف",\n  "Recording deleted. You can record this line again.": "تم حذف التسجيل. يمكنك تسجيل هذه الجملة مجدداً.",\n  "Delete this recording?": "هل تريد حذف هذا التسجيل؟",'],
 ]);
-replaceRequired("packages/web/src/i18n.tsx", [
-  ['style={{ position: "fixed", zIndex: 10000, top: "12px", right: "12px",',
-   'style={{ position: "fixed", zIndex: 10000, top: "max(12px, env(safe-area-inset-top))", left: "max(12px, env(safe-area-inset-left))", right: "auto",'],
-]);
-
 replaceRequired("packages/web/src/screens/DubbingDesk.tsx", [
   ['          {take && <IconButton icon="trash" label={confirmDelete ? "Confirm delete" : "Delete recording"} caption variant="red" disabled={busy} onClick={() => confirmDelete ? deleteCurrentTake() : setConfirmDelete(true)} clickSound={false} />}',
    '          {take && <IconButton icon="trash" label="Delete recording" caption variant="red" disabled={busy} onClick={() => setConfirmDelete(true)} clickSound={false} />}'],
