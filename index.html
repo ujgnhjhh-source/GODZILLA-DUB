@@ -14,26 +14,28 @@
 <h1>دبلجها… <span class="accent">واضحك!</span></h1><p>اجمع أصحابك وابدأوا ليلة دبلجة كوميدية.</p>
 <section class="panel" id="lobby">
 <div class="field"><label for="playerName">اسم المضيف (عند إنشاء غرفة فقط)</label><input id="playerName" maxlength="18" placeholder="اكتب اسمك كمضيف"></div>
+<div class="field"><label for="maxPlayers">الحد الأقصى للاعبين (مع احتساب المضيف)</label><select id="maxPlayers" style="width:100%;padding:12px;border-radius:12px;background:#11111b;color:white;border:1px solid #515166"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4">4 لاعبين</option><option value="5">5 لاعبين</option><option value="6">6 لاعبين</option><option value="7">7 لاعبين</option><option value="8" selected>8 لاعبين</option></select></div>
 <div class="grid"><button id="create">إنشاء غرفة حقيقية</button><div id="joinEntry"><input id="joinCode" maxlength="6" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="alt" id="join">انضمام للغرفة</button></div></div>
 <div class="field hidden" id="joinNameStep"><label for="joinPlayerName">اكتب اسمك الذي سيظهر للاعبين</label><input id="joinPlayerName" maxlength="18" placeholder="اسمك داخل الغرفة"><button id="confirmJoin" style="margin-top:10px">تأكيد الاسم والانضمام</button></div>
-<p class="muted">الغرفة تدعم المضيف و7 لاعبين إضافيين. تحتاج اتصال إنترنت ومتصفح حديث.</p>
+<p class="muted">اختروا العدد الذي يناسبكم من 2 إلى 8 لاعبين. لا يلزم انتظار اكتمال الغرفة. تحتاجون اتصال إنترنت ومتصفح حديث.</p>
 </section>
 <section class="panel hidden" id="room">
 <div class="roomhead"><div><div class="muted">رمز الغرفة — شاركه مع أصحابك</div><div class="code" id="code">------</div></div><button class="alt" style="width:auto" id="copy">نسخ الرمز</button></div>
 <h3>👥 اللاعبين <span class="muted" id="count">1/8</span></h3><div class="players" id="players"></div>
 <div class="panel" style="margin-top:14px;background:#171722">
 <h3>🎬 ساحة الدبلجة</h3>
-<p class="muted">المضيف يضع رابط فيديو مباشر MP4 أو WebM، ويُزامن تشغيله مع الموجودين. كل لاعب يسجل صوته على جهازه.</p>
-<div class="field"><label for="clipUrl">رابط الفيديو المباشر</label><input id="clipUrl" type="url" placeholder="https://example.com/scene.mp4" dir="ltr"></div>
+<p class="muted">ضع رابط YouTube لمشهد أو اسكتش، أو رابط فيديو مباشر. المضيف يتحكم بالتشغيل والمزامنة.</p>
+<div class="field"><label for="clipUrl">رابط الفيديو المباشر</label><input id="clipUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." dir="ltr"></div>
 <button id="loadClip">تحميل المشهد للجميع</button>
-<video id="sceneVideo" controls playsinline style="display:block;width:100%;max-height:360px;background:#050508;border-radius:14px;margin-top:13px"></video>
+<video id="sceneVideo" controls playsinline style="display:none;width:100%;max-height:360px;background:#050508;border-radius:14px;margin-top:13px"></video>
+<div id="ytPlayer" style="display:none;width:100%;aspect-ratio:16/9;background:#050508;border-radius:14px;margin-top:13px;overflow:hidden"></div>
 <div class="field"><label for="rolePlayer">اختر اللاعب لتوزيع الشخصية (المضيف فقط)</label><select id="rolePlayer" style="width:100%;padding:12px;border-radius:12px;background:#11111b;color:white;border:1px solid #515166"><option value="">اختر لاعباً</option></select></div>
 <div class="grid"><select id="roleName" style="width:100%;padding:12px;border-radius:12px;background:#11111b;color:white;border:1px solid #515166"><option>البطل</option><option>البطلة</option><option>الشرير</option><option>الصديق</option><option>شخصية إضافية</option><option>الراوي</option></select><button id="assignRole">توزيع الشخصية</button></div>
 <hr style="border:0;border-top:1px solid #414154;margin:18px 0">
 <h3>🎙️ تسجيل الدبلجة</h3>
-<p class="muted">ابدأ التسجيل مع تشغيل المشهد، ثم أوقفه واستمع لنسختك. التسجيل محفوظ على جهازك فقط في هذه النسخة.</p>
+<p class="muted">ابدأ التسجيل مع تشغيل المشهد. بعد الإيقاف يُرسل صوتك للمضيف ثم يوزعه على كل الموجودين لتسمعوا التسجيلات معاً.</p>
 <button id="recordBtn">🔴 ابدأ تسجيل صوتي</button>
-<audio id="playRecording" controls style="display:none;width:100%;margin-top:12px"></audio>
+<div id="recordingsList" style="display:grid;gap:10px;margin-top:12px"></div>
 <div class="status" id="recordStatus">لم يبدأ التسجيل بعد.</div>
 <hr style="border:0;border-top:1px solid #414154;margin:18px 0">
 <h3>🏆 التصويت لأفضل دبلجة</h3>
@@ -50,29 +52,45 @@
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
-let peer=null,host=false,roomCode='',myName='',hostConn=null;
-const connections=new Map(),members=new Map(),votes=new Map();\nlet mediaRecorder=null,recordedChunks=[],recordingUrl="",clipUrl="";
+let peer=null,host=false,roomCode='',myName='',hostConn=null,maxPlayers=8;
+const connections=new Map(),members=new Map(),votes=new Map();
+let mediaRecorder=null,recordedChunks=[],recordingUrl="",clipUrl="",clipKind="file",ytPlayer=null,pendingYtId="",sharedRecordings=new Set();
 const setStatus=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error)};
 const safeName=()=>($('playerName').value.trim().slice(0,18));
 const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
 const peerId=code=>'gdz-room-'+code.toLowerCase();
 function render(){
  const list=[...members.values()];
- $('count').textContent=list.length+'/8';
+ $('count').textContent=list.length+'/'+maxPlayers;
  $('players').innerHTML='';
- list.forEach((p,i)=>{const el=document.createElement('div');el.className='player';const strong=document.createElement('strong');strong.textContent=(i===0?'👑 ':'🎤 ')+p.name;const small=document.createElement('small');small.textContent=p.role|| (i===0?'المضيف':'متصل');el.append(strong,small);$('players').append(el);});
+ list.forEach((p,i)=>{const el=document.createElement('div');el.className='player';const strong=document.createElement('strong');strong.textContent=(i===0?'👑 ':'🎤 ')+p.name;const small=document.createElement('small');small.textContent=(p.role?p.role+' • ':'')+(i===0?'المضيف':'متصل');el.append(strong,small);$('players').append(el);});
 }
 function showRoom(code){$('lobby').classList.add('hidden');$('room').classList.remove('hidden');$('code').textContent=code;}
 function reset(){try{connections.forEach(c=>c.close());}catch(e){}connections.clear();members.clear();if(peer){peer.destroy();peer=null;}hostConn=null;host=false;roomCode='';$('room').classList.add('hidden');$('lobby').classList.remove('hidden');$('joinCode').value='';}
-function broadcast(data,exceptId){connections.forEach((c,id)=>{if(id!==exceptId&&c.open)c.send(data);});}\nfunction tallyVotes(){const counts={};votes.forEach(target=>{counts[target]=(counts[target]||0)+1;});return counts;}\nfunction renderVotes(){const box=$('voteChoices');if(!box)return;box.innerHTML='';members.forEach((p,id)=>{const b=document.createElement('button');b.className='alt';b.textContent='👍 '+p.name;b.onclick=()=>castVote(id);box.append(b);});const counts=tallyVotes();$('voteResults').textContent=Object.keys(counts).length?'النتائج: '+[...members.entries()].map(([id,p])=>p.name+' '+(counts[id]||0)+' صوت').join(' — '):'التصويت يظهر بعد اختيار لاعب.';}\nfunction castVote(target){if(!members.has(target))return;if(host){votes.set(peer.id,target);broadcast({type:'voteResults',counts:tallyVotes()});renderVotes();}else if(hostConn&&hostConn.open){hostConn.send({type:'vote',target});$('voteResults').textContent='تم إرسال صوتك للمضيف.';}}\nfunction applyClip(url){clipUrl=url;$('sceneVideo').src=url;$('sceneVideo').load();}\nfunction hostSync(action){if(!host)return;broadcast({type:'videoSync',action,time:$('sceneVideo').currentTime,clip:clipUrl});}
+function broadcast(data,exceptId){connections.forEach((c,id)=>{if(id!==exceptId&&c.open)c.send(data);});}
+function tallyVotes(){const counts={};votes.forEach(target=>{counts[target]=(counts[target]||0)+1;});return counts;}
+function renderVotes(){const box=$('voteChoices');if(!box)return;box.innerHTML='';members.forEach((p,id)=>{const b=document.createElement('button');b.className='alt';b.textContent='👍 '+p.name;b.onclick=()=>castVote(id);box.append(b);});const counts=tallyVotes();$('voteResults').textContent=Object.keys(counts).length?'النتائج: '+[...members.entries()].map(([id,p])=>p.name+' '+(counts[id]||0)+' صوت').join(' — '):'التصويت يظهر بعد اختيار لاعب.';}
+function castVote(target){if(!members.has(target))return;if(host){votes.set(peer.id,target);broadcast({type:'voteResults',counts:tallyVotes()});renderVotes();}else if(hostConn&&hostConn.open){hostConn.send({type:'vote',target});$('voteResults').textContent='تم إرسال صوتك للمضيف.';}}
+function extractYouTubeId(url){try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.split('/').filter(Boolean)[0]||'';if(u.hostname.includes('youtube.com')||u.hostname.includes('youtube-nocookie.com')){if(u.searchParams.get('v'))return u.searchParams.get('v');const p=u.pathname.split('/').filter(Boolean);const k=p.findIndex(x=>['embed','shorts','live'].includes(x));if(k>=0)return p[k+1]||'';}}catch(e){}return '';}
+function loadYouTubeApi(){if(window.YT&&window.YT.Player){createYouTubePlayer();return;}if(document.getElementById('yt-api'))return;const s=document.createElement('script');s.id='yt-api';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>createYouTubePlayer();}
+function createYouTubePlayer(){if(!pendingYtId||!window.YT||!window.YT.Player)return;const id=pendingYtId;pendingYtId='';$('sceneVideo').style.display='none';$('ytPlayer').style.display='block';if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy();ytPlayer=new YT.Player('ytPlayer',{videoId:id,playerVars:{playsinline:1,rel:0,enablejsapi:1},events:{onReady:()=>{if(host)setStatus('تم تحميل فيديو YouTube. المضيف يتحكم بالتشغيل.');},onStateChange:e=>{if(!host)return;if(e.data===YT.PlayerState.PLAYING)hostSync('play');if(e.data===YT.PlayerState.PAUSED)hostSync('pause');}}});}
+function applyClip(url,kind){clipUrl=url;const id=extractYouTubeId(url);if(id){clipKind='youtube';pendingYtId=id;loadYouTubeApi();}else{clipKind='file';$('ytPlayer').style.display='none';$('sceneVideo').style.display='block';if(ytPlayer&&ytPlayer.destroy){ytPlayer.destroy();ytPlayer=null;}$('sceneVideo').src=url;$('sceneVideo').load();}}
+function currentVideoTime(){return clipKind==='youtube'?(ytPlayer&&ytPlayer.getCurrentTime?ytPlayer.getCurrentTime():0):$('sceneVideo').currentTime;}
+function applyVideoSync(data){if(data.clip&&data.clip!==clipUrl)applyClip(data.clip,data.clipKind);const t=data.time||0;if(clipKind==='youtube'){if(ytPlayer&&ytPlayer.seekTo){if(Math.abs((ytPlayer.getCurrentTime()||0)-t)>1.5)ytPlayer.seekTo(t,true);if(data.action==='play')ytPlayer.playVideo();if(data.action==='pause')ytPlayer.pauseVideo();}}else{const v=$('sceneVideo');if(Math.abs(v.currentTime-t)>1.5)v.currentTime=t;if(data.action==='play')v.play().catch(()=>{});if(data.action==='pause')v.pause();}}
+function hostSync(action){if(!host)return;broadcast({type:'videoSync',action,time:currentVideoTime(),clip:clipUrl,clipKind});}
+function storeRecording(packet){if(!packet||!packet.id||sharedRecordings.has(packet.id)||!packet.bytes)return;sharedRecordings.add(packet.id);const blob=new Blob([packet.bytes],{type:packet.mime||'audio/webm'});const url=URL.createObjectURL(blob);const wrap=document.createElement('div');wrap.className='player';const title=document.createElement('strong');title.textContent='🎙️ '+(packet.name||'لاعب');const audio=document.createElement('audio');audio.controls=true;audio.src=url;audio.style.cssText='width:100%;margin-top:8px';wrap.append(title,audio);$('recordingsList').append(wrap);}
 function addGuest(conn,name){
  if(!host)return;
- if(members.size>=8){conn.send({type:'full'});conn.close();return;}
+ if(members.size>=maxPlayers){conn.send({type:'full'});conn.close();return;}
  members.set(conn.peer,{name:name||'لاعب'});connections.set(conn.peer,conn);
- conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,...p})),hostId:peer.id,clip:clipUrl});
+ conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,...p})),hostId:peer.id,clip:clipUrl,clipKind,maxPlayers});
  broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))},conn.peer);
  render();setStatus('اتصل '+(name||'لاعب')+' بالغرفة بنجاح.');
- conn.on('data',data=>{if(!data)return;if(data.type==='rename'){members.set(conn.peer,{...members.get(conn.peer),name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))});render();}else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}});
+ conn.on('data',data=>{if(!data)return;
+  if(data.type==='rename'){members.set(conn.peer,{...members.get(conn.peer),name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))});render();}
+  else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}
+  else if(data.type==='audioUpload'){const packet={...data,from:conn.peer};storeRecording(packet);broadcast({type:'sharedRecording',...packet},conn.peer);setStatus('وصل تسجيل صوتي من '+(members.get(conn.peer)?.name||'لاعب')+' وتمت مشاركته.');}
+ });
  conn.on('close',()=>{members.delete(conn.peer);connections.delete(conn.peer);broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();setStatus('غادر لاعب الغرفة.');});
 }
 function initPeer(id){
@@ -87,7 +105,7 @@ function initPeer(id){
 }
 $('create').onclick=async()=>{
  if(peer)return;host=true;myName=safeName();roomCode=makeCode();$('create').disabled=true;setStatus('جارٍ إنشاء الغرفة والاتصال…');showRoom(roomCode);
- try{await initPeer(peerId(roomCode));members.set(peer.id,{name:myName});render();setStatus('غرفتك جاهزة! أرسل الرمز لأصحابك.');}
+ try{await initPeer(peerId(roomCode));maxPlayers=Number($('maxPlayers').value)||8;members.set(peer.id,{name:myName});render();setStatus('غرفتك جاهزة! عدد اللاعبين المسموح: '+maxPlayers+'. أرسل الرمز لأصحابك.');}
  catch(e){setStatus('تعذر إنشاء الغرفة: '+e.message+' — بقيت في شاشة الغرفة لتشاهد الخطأ وتحاول مجدداً.',true);if(peer){peer.destroy();peer=null;}host=false;}
  finally{$('create').disabled=false;}
 };
@@ -120,10 +138,10 @@ $('confirmJoin').onclick=async()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$('copy').textContent='تم النسخ ✓';}catch(e){setStatus('رمز الغرفة: '+roomCode);}};
 $('share').onclick=async()=>{const invite='https://ujgnhjhh-source.github.io/GODZILLA-DUB/?room='+encodeURIComponent(roomCode);const text='انضم إلى غرفة GODZILLA DUB! افتح الرابط، اكتب اسمك واضغط انضمام: '+invite;try{if(navigator.share)await navigator.share({title:'GODZILLA DUB — دعوة غرفة',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الغرفة الخاص مع الرمز.');}}catch(e){}};
 const inviteCode=new URLSearchParams(window.location.search).get('room');if(inviteCode&&/^[A-Za-z0-9]{6}$/.test(inviteCode)){$('joinCode').value=inviteCode.toUpperCase();$('playerName').focus();$('joinCode').style.borderColor='var(--lime)';$('joinCode').setAttribute('aria-label','رمز الغرفة جاهز من رابط الدعوة');}
-$('loadClip').onclick=()=>{if(!host){setStatus('تحميل المشهد متاح للمضيف فقط.',true);return;}const url=$('clipUrl').value.trim();if(!(url.startsWith('https://')||url.startsWith('http://'))){alert('أدخل رابط فيديو مباشر يبدأ بـ https:// أو http://');return;}applyClip(url);broadcast({type:'clip',url});setStatus('أرسلنا رابط المشهد للاعبين. تأكد أن الرابط يفتح ملف فيديو مباشر.');};
+$('loadClip').onclick=()=>{if(!host){setStatus('تحميل المشهد متاح للمضيف فقط.',true);return;}const url=$('clipUrl').value.trim();if(!(url.startsWith('https://')||url.startsWith('http://'))){alert('أدخل رابط فيديو مباشر يبدأ بـ https:// أو http://');return;}applyClip(url);broadcast({type:'clip',url,clipKind});setStatus(clipKind==='youtube'?'تم إرسال فيديو YouTube للاعبين.':'تم إرسال رابط الفيديو المباشر للاعبين.');};
 $('sceneVideo').addEventListener('play',()=>hostSync('play'));$('sceneVideo').addEventListener('pause',()=>hostSync('pause'));$('sceneVideo').addEventListener('seeked',()=>hostSync('seek'));
 $('assignRole').onclick=()=>{if(!host){setStatus('توزيع الشخصيات للمضيف فقط.',true);return;}const id=$('rolePlayer').value,role=$('roleName').value;if(!id){alert('اختر لاعباً أولاً.');return;}members.set(id,{...members.get(id),role});broadcast({type:'roleUpdate',player:id,role});render();setStatus('تم توزيع شخصية '+role+'.');};
-$('recordBtn').onclick=async()=>{if(!mediaRecorder||mediaRecorder.state==='inactive'){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(blob);$('playRecording').src=recordingUrl;$('playRecording').style.display='block';$('recordStatus').textContent='انتهى التسجيل. استمع لصوتك من المشغل أدناه.';stream.getTracks().forEach(t=>t.stop());};mediaRecorder.start();$('recordBtn').textContent='⏹️ إيقاف التسجيل';$('recordStatus').textContent='جاري تسجيل صوتك…';}catch(e){$('recordStatus').textContent='لم نتمكن من فتح الميكروفون. اسمح للموقع باستخدام الميكروفون وافتحه عبر HTTPS.';}}else{mediaRecorder.stop();$('recordBtn').textContent='🔴 تسجيل مرة أخرى';}};
+$('recordBtn').onclick=async()=>{if(!mediaRecorder||mediaRecorder.state==='inactive'){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};mediaRecorder.onstop=async()=>{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});const packet={type:'audioUpload',id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:myName,mime:blob.type,bytes:await blob.arrayBuffer()};if(host){storeRecording(packet);broadcast({type:'sharedRecording',...packet});$('recordStatus').textContent='تم حفظ التسجيل ومشاركته مع اللاعبين.';}else if(hostConn&&hostConn.open){hostConn.send(packet);$('recordStatus').textContent='أرسلنا تسجيلك للمضيف، وسيشاركه مع الجميع.';}else{$('recordStatus').textContent='لا يوجد اتصال بالمضيف لإرسال التسجيل.';}stream.getTracks().forEach(t=>t.stop());};mediaRecorder.start();$('recordBtn').textContent='⏹️ إيقاف التسجيل';$('recordStatus').textContent='جاري تسجيل صوتك…';}catch(e){$('recordStatus').textContent='لم نتمكن من فتح الميكروفون. اسمح للموقع باستخدام الميكروفون وافتحه عبر HTTPS.';}}else{mediaRecorder.stop();$('recordBtn').textContent='🔴 تسجيل مرة أخرى';}};
 $('leave').onclick=()=>reset();
 window.addEventListener('beforeunload',()=>{if(peer)peer.destroy();});
 })();
