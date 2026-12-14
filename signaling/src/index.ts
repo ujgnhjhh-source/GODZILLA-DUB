@@ -11,7 +11,7 @@ export interface Env {
 }
 
 type Role = "host" | "player";
-type Client = { role: Role; id: string; name: string };
+type Client = { role: Role | "pending"; id: string; name: string };
 type Packet =
   | { type: "hello"; role: Role; id?: string; name?: string; hostKey?: string }
   | { type: "signal"; to: string; payload: unknown }
@@ -20,7 +20,6 @@ type Packet =
 
 const MAX_PLAYERS = 8;
 const MAX_SIGNAL_BYTES = 48 * 1024;
-const CODE = /^[A-HJ-NP-Z2-9]{5}$/;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -58,10 +57,10 @@ export class Room {
 
   async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const raw = typeof message === "string" ? message : new TextDecoder().decode(message);
-    if (raw.length > MAX_SIGNAL_BYTES) return this.send(socket, { type: "error", code: "MESSAGE_TOO_LARGE" });
+    if (raw.length > MAX_SIGNAL_BYTES) return this.reject(socket, "MESSAGE_TOO_LARGE");
     let packet: Packet;
     try { packet = JSON.parse(raw) as Packet; } catch {
-      return this.send(socket, { type: "error", code: "BAD_JSON" });
+      return this.reject(socket, "BAD_JSON");
     }
     const meta = (socket.deserializeAttachment() || {}) as Client;
     if (packet.type === "hello") return this.hello(socket, packet, meta);
@@ -105,7 +104,7 @@ export class Room {
     await this.webSocketClose(socket);
   }
 
-  private async hello(socket: WebSocket, packet: Extract<Packet, { type: "hello" }>, previous: Client): Promise<void> {
+  private async hello(socket: WebSocket, packet: Extract<Packet, { type: "hello" }>): Promise<void> {
     if (packet.role !== "host" && packet.role !== "player") {
       return this.send(socket, { type: "error", code: "BAD_ROLE" });
     }
@@ -150,7 +149,7 @@ export class Room {
     for (const socket of this.sockets) if (socket.readyState === WebSocket.OPEN) this.presence(socket);
   }
 
-  private send(socket: WebSocket, value: unknown): void {
+  private reject(socket: WebSocket, code: string): void {\n    this.send(socket, { type: "error", code });\n    socket.close(1008, code);\n  }\n\n  private send(socket: WebSocket, value: unknown): void {
     if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(value));
   }
 }
