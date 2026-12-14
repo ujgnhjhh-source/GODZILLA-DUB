@@ -92,7 +92,8 @@ function addGuest(conn,name){
  render();setStatus('اتصل '+(name||'لاعب')+' بالغرفة بنجاح.');
  conn.on('data',data=>{if(!data)return;
   if(data.type==='rename'){members.set(conn.peer,{...members.get(conn.peer),name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))});render();}
-  else if(data.type==='clipProposal'){if(clipMode==='all'&&typeof data.url==='string'&&/^https?:\\/\\//i.test(data.url)){applyClip(data.url);broadcast({type:'clip',url:data.url,clipKind});setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' فيديو جديداً.');}}\n  else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}
+  else if(data.type==='clipProposal'){if(clipMode==='all'&&typeof data.url==='string'&&/^https?:\\/\\//i.test(data.url)){applyClip(data.url);broadcast({type:'clip',url:data.url,clipKind});setStatus('اختار '+(members.get(conn.peer)?.name||'لاعب')+' فيديو جديداً.');}}
+  else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}
   else if(data.type==='audioUpload'){const packet={...data,from:conn.peer};storeRecording(packet);broadcast({...packet,type:'sharedRecording'},conn.peer);setStatus('وصل تسجيل صوتي من '+(members.get(conn.peer)?.name||'لاعب')+' وتمت مشاركته.');}
  });
  conn.on('close',()=>{members.delete(conn.peer);connections.delete(conn.peer);broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();setStatus('غادر لاعب الغرفة.');});
