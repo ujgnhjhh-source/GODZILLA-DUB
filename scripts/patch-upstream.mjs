@@ -246,5 +246,16 @@ const css = `
 .godzilla-clean-row button { min-height:38px; padding:7px 12px; border:1px solid rgba(255,255,255,.18); border-radius:10px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
 .godzilla-clean-row button:active { opacity:.7; }
 `;
-fs.appendFileSync(path.join(root, "packages/web/src/download/download.css"), "\\n" + css);
+fs.appendFileSync(path.join(root, "packages/web/src/download/download.css"), "\n" + css);
 console.log("Added opt-in video saving and manual temporary-export cleanup.");
+
+replaceRequired("packages/web/src/download/dub-downloads.ts", [
+  ['  /** Stops everything and lets every file go, e.g. on leaving the room. The store can be used again after. */\n  clear(): void {',
+   '  /** Immediately releases every temporary export on explicit user request. */\n  clearNow(): void {\n    for (const [key, entry] of this.entries) {\n      this.entries.delete(key)\n      const queued = this.waiting.indexOf(key)\n      if (queued >= 0) this.waiting.splice(queued, 1)\n      entry.controller?.abort()\n      if (entry.job.state === "ready") this.revokeUrl(entry.job.url)\n    }\n    this.listed = null\n    this.emit()\n  }\n\n  /** Stops everything and lets every file go, e.g. on leaving the room. The store can be used again after. */\n  clear(): void {'],
+]);
+replaceRequired("packages/web/src/download/DubList.tsx", [
+  ['onClick={() => downloads.clear()}', 'onClick={() => downloads.clearNow()}'],
+]);
+replaceRequired("packages/web/src/download/DownloadDub.tsx", [
+  ['<span className="dl-done">Saved!</span>', '<span className="dl-done">{autoSave ? "Saved!" : "Ready to save"}</span>'],
+]);
