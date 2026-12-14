@@ -364,3 +364,80 @@ fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), `
 .ed-dropzone:focus-visible { outline: 3px solid #a99cff; outline-offset: 4px; }
 `);
 console.log("Rebuilt the scene upload control using native label activation and a purple CTA.");
+
+
+// GODZILLA DUB: robust Android video intake.
+// Android document providers sometimes return a valid video with an empty or
+// generic MIME type and a filename without a familiar extension. Inspect the
+// container signature before rejecting it, and give the browser a usable name.
+replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
+  ['export function ImportPanel({ error, loading, onAutoReady, onOpenDubbl }: ImportPanelProps) {',
+`async function normalizePickedVideo(file: File): Promise<File> {
+  if (!file || file.size <= 0) {
+    throw new Error("The selected file is empty or Android could not provide its contents. Save the video to this device first, then choose it again.")
+  }
+  const name = (file.name || "").trim()
+  const lowerName = name.toLowerCase()
+  if (lowerName.endsWith(DUBBL_EXTENSION)) return file
+  const knownExtension = /\\.(mp4|mov|mkv|webm|m4v|avi|ogv)$/i.test(name)
+  const mime = (file.type || "").toLowerCase()
+  let detected = ""
+  if (!knownExtension && !mime.startsWith("video/")) {
+    const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer())
+    const ascii = (start: number, end: number) => String.fromCharCode(...bytes.slice(start, end))
+    if (ascii(4, 8) === "ftyp") detected = "mp4"
+    else if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) detected = "mkv"
+    else if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "AVI ") detected = "avi"
+    else if (ascii(0, 4) === "OggS") detected = "ogv"
+    if (!detected) {
+      throw new Error("Android returned this file without a recognizable video type. Choose an MP4, MOV, MKV or WebM saved locally on your device.")
+    }
+  }
+  if (knownExtension) return file
+  const mimeExtension: Record<string, string> = {
+    "video/mp4": "mp4",
+    "video/quicktime": "mov",
+    "video/webm": "webm",
+    "video/x-matroska": "mkv",
+    "video/x-msvideo": "avi",
+    "video/ogg": "ogv",
+  }
+  const extension = detected || mimeExtension[mime] || ""
+  if (!extension) return file
+  const base = name.replace(/\\.[^.]*$/, "").trim() || "video"
+  const normalizedType = mime.startsWith("video/") ? mime : ({
+    mp4: "video/mp4", mov: "video/quicktime", mkv: "video/x-matroska",
+    webm: "video/webm", avi: "video/x-msvideo", ogv: "video/ogg",
+  } as Record<string, string>)[extension] || "video/mp4"
+  return new File([file], base + "." + extension, { type: normalizedType, lastModified: file.lastModified || Date.now() })
+}
+
+export function ImportPanel({ error, loading, onAutoReady, onOpenDubbl }: ImportPanelProps) {`],
+  ['    (file: File) => {
+      if (loading || view.kind === "running") return
+      const kind = classifyLauncherFile(file)',
+`    async (file: File) => {
+      if (loading || view.kind === "running") return
+      let picked = file
+      try {
+        if (!file.name.toLowerCase().endsWith(DUBBL_EXTENSION)) picked = await normalizePickedVideo(file)
+      } catch (e) {
+        setView((prev) => ({
+          ...(prev.kind === "staged" ? { kind: "staged", file: prev.file } : { kind: "idle" }),
+          error: e instanceof Error ? e.message : String(e),
+        }))
+        return
+      }
+      const kind = classifyLauncherFile(picked)`],
+  ['        onOpenDubbl(file)',
+   '        onOpenDubbl(picked)'],
+  ['        setView({ kind: "staged", file, error: null })',
+   '        setView({ kind: "staged", file: picked, error: null })'],
+]);
+fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), `
+/* GODZILLA DUB: mobile upload feedback and a clear purple primary action. */
+.ed-drop-cta { background:#6654d9 !important; border-color:#9b8df5 !important; color:#fff !important; }
+.ed-native-file-input:focus-visible + .ed-launcher-body .ed-dropzone { outline:3px solid #a99cff; outline-offset:4px; }
+.ed-launcher-alert { overflow-wrap:anywhere; }
+`);
+console.log("Added Android MIME/extension/signature detection before rejecting a picked video.");
