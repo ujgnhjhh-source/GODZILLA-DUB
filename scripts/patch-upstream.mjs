@@ -68,6 +68,24 @@ css += `\n\n/* GODZILLA DUB Arabic-first layout */\nhtml[dir="rtl"] { direction:
 write(cssPath, css);
 fs.writeFileSync(path.join(root, "packages/web/public/.nojekyll"), "");
 fs.copyFileSync(path.join(root, "LICENSE"), path.join(root, "packages/web/public/LICENSE"));
+write("packages/web/public/site.webmanifest", JSON.stringify({
+  name: "GODZILLA DUB",
+  short_name: "GODZILLA",
+  start_url: "/GODZILLA-DUB/",
+  display: "standalone",
+  background_color: "#151724",
+  theme_color: "#151724",
+  icons: [{ src: "/GODZILLA-DUB/favicon.svg", sizes: "any", type: "image/svg+xml" }],
+}, null, 2));
+replaceOptional("packages/web/index.html", [
+  ['    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />\n', ""],
+  ['    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />\n', ""],
+  ['    <meta property="og:image" content="https://ujgnhjhh-source.github.io/GODZILLA-DUB/og-image.png" />\n', ""],
+  ['    <meta property="og:image:width" content="1200" />\n', ""],
+  ['    <meta property="og:image:height" content="630" />\n', ""],
+  ['    <meta property="og:image:alt" content="شعار GODZILLA DUB — اجمع أصحابك ودبلجوا المشاهد معاً" />\n', ""],
+  ['          "image": "https://dubbltake.io/og-image.png",\n', ""],
+]);
 fs.writeFileSync(
   path.join(root, "packages/web/public/favicon.svg"),
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#151724"/><path d="M11 39c3-12 13-22 27-22 7 0 13 3 17 8l-5 5 5 5-9 3-2 10H25l-3-8-11-1z" fill="#caff4a"/><circle cx="43" cy="27" r="3" fill="#151724"/><path d="M8 47l13-4 6 7-15 4z" fill="#caff4a"/></svg>',
