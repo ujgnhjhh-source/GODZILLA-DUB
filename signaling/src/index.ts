@@ -6,7 +6,7 @@
  * channels between browsers; this Worker is not a media relay.
  */
 export interface Env {
-  ROOMS: DurableObjectNamespace<Room>;
+  ROOMS: DurableObjectNamespace;
   ALLOWED_ORIGINS?: string;
 }
 
