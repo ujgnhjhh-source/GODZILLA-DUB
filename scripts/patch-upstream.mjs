@@ -224,7 +224,7 @@ replaceRequired("packages/web/src/download/DownloadDub.tsx", [
   ['export function DownloadDub({ dub, scene, getTake, compact = false, label }: DownloadDubProps) {',
    'export function DownloadDub({ dub, scene, getTake, compact = false, label }: DownloadDubProps) {\n  const [autoSave, setAutoSave] = useState(() => localStorage.getItem("godzilla-dub-auto-save") === "true")'],
   ['      {!compact && <h3 className="dl-title">Keep it</h3>}',
-   '      <label className="godzilla-save-choice"><input type="checkbox" checked={autoSave} onChange={(event) => { const enabled = event.target.checked; setAutoSave(enabled); localStorage.setItem("godzilla-dub-auto-save", String(enabled)) }} /> <span>حفظ الفيديو تلقائياً على جهازي / Auto-save video to my device</span></label>\n      {!compact && <h3 className="dl-title">Keep it</h3>'],
+   '      <label className="godzilla-save-choice"><input type="checkbox" checked={autoSave} onChange={(event) => { const enabled = event.target.checked; setAutoSave(enabled); localStorage.setItem("godzilla-dub-auto-save", String(enabled)) }} /> <span>حفظ الفيديو تلقائياً على جهازي / Auto-save video to my device</span></label>\n      {!compact && <h3 className="dl-title">Keep it</h3>}'],
 ]);
 replaceRequired("packages/web/src/download/dub-downloads.ts", [
   ['      this.save(url, entry.request.fileName)',
