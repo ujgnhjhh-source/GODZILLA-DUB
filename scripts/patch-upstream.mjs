@@ -329,3 +329,20 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
   ['                <div className="ed-staged-actions">\n                  <Button\n                    variant="mint"',
    '                <div className="ed-staged-actions">\n                  <Button variant="ghost" size="lg" disabled={loading || manualBusy || (!stagedTrim && noPreview !== view.file) || stagedProblem !== null} onClick={() => void createManualScene()}>{manualBusy ? "Preparing manual scene..." : "Manual cut (no AI)"}</Button>\n                  <Button\n                    variant="mint"'],
 ]);
+
+
+// GODZILLA DUB: make Android/mobile video picking a real, explicit control.
+// Keep the file input in the document (not display:none/hidden) and use a real
+// button directly inside the drop area so the browser receives a trusted click.
+replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
+  ['      <input\n        ref={inputRef}\n        type="file"\n        accept={LAUNCHER_ACCEPT}\n        hidden\n',
+   '      <input\n        ref={inputRef}\n        type="file"\n        accept={LAUNCHER_ACCEPT}\n        className="ed-native-file-input"\n'],
+  ['                <button\n                  type="button"\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}\n                  disabled={loading}\n                  onClick={() => inputRef.current?.click()}',
+   '                <div\n                  role="button"\n                  tabIndex={loading ? -1 : 0}\n                  aria-disabled={loading}\n                  className={`ed-dropzone${draggingOver ? " is-over" : ""}${loading ? " is-loading" : ""}`}\n                  onKeyDown={(e) => { if (!loading && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); inputRef.current?.click() } }}\n                  onClick={() => { if (!loading) inputRef.current?.click() }}'],
+  ['                      <span className="dt-btn dt-btn--mint dt-btn--md ed-drop-cta" aria-hidden="true">\n                        <Icon name="upload" size={18} />\n                        <span>Choose file</span>\n                      </span>',
+   '                      <Button variant="mint" size="lg" icon="upload" className="ed-drop-cta" clickSound={false} onClick={(e) => { e.stopPropagation(); inputRef.current?.click() }}>Choose video</Button>'],
+  ['                </button>\n              </section>\n            ) : (',
+   '                </div>\n              </section>\n            ) : ('],
+]);
+fs.appendFileSync(path.join(root, "packages/web/src/scene-editor/editor.css"), "\n/* Mobile file picker: keep a real input node available to Android browsers. */\n.ed-native-file-input { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; inset: auto auto 0 0; }\n.ed-dropzone[role=\"button\"] { cursor: pointer; }\n.ed-drop-cta { pointer-events: auto; }\n");
+console.log("Fixed the mobile video file picker with an explicit Choose video button.");
