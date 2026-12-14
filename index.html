@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#11111b"><link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://0.peerjs.com" crossorigin><title>GODZILLA DUB</title>
 <style>
 :root{--lime:#caff4a;--bg:#11111b;--panel:#20202d;--muted:#b9b8c9;--line:#414154}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#39234b,var(--bg) 55%);color:#fff;font-family:system-ui,sans-serif;display:block;padding:20px}.wrap{width:min(720px,100%);text-align:center;margin:24px auto}.logo{font-size:20px;font-weight:900;letter-spacing:2px}.logo b,.accent{color:var(--lime)}.monster{font-size:64px;margin:25px 0 5px}h1{font-size:clamp(32px,8vw,54px);margin:8px 0}p{color:var(--muted);line-height:1.8}#lobby:not(.hidden){display:block!important}.panel{background:#20202ddd;border:1px solid var(--line);border-radius:22px;padding:21px;margin-top:18px;text-align:right;box-shadow:0 16px 45px #0003}.field{margin:12px 0}label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}button,input{font:inherit;border-radius:12px;padding:14px;border:0;width:100%}input{background:#11111b;border:1px solid #515166;color:white;text-align:center}button{background:var(--lime);color:#171717;font-weight:850;cursor:pointer}button:disabled{opacity:.5;cursor:wait}button.alt{background:#343446;color:white;border:1px solid #515166}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{font-size:13px;color:var(--muted)}#room{display:block}.roomhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.code{font-size:26px;letter-spacing:5px;color:var(--lime);font-weight:950}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.player{background:#292938;border:1px solid #444457;border-radius:13px;padding:12px;text-align:center}.player small{display:block;color:var(--muted);margin-top:4px}.status{font-size:13px;line-height:1.7;border-radius:12px;background:#171722;padding:12px;color:#d9d8e5;margin-top:12px}.status.error{color:#ffc0c0;border:1px solid #754444}.note{font-size:12px;background:#332a1b;border:1px solid #70552d;color:#ffe4a8;border-radius:12px;padding:13px;margin-top:18px;line-height:1.7}.hidden{display:none!important}footer{color:#77768a;font-size:12px;padding:25px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 0,#39234b,var(--bg) 55%);color:#fff;font-family:system-ui,sans-serif;display:block;padding:20px}.wrap{width:min(720px,100%);text-align:center;margin:24px auto}.logo{font-size:20px;font-weight:900;letter-spacing:2px}.logo b,.accent{color:var(--lime)}.monster{font-size:64px;margin:25px 0 5px}h1{font-size:clamp(32px,8vw,54px);margin:8px 0}p{color:var(--muted);line-height:1.8}#lobby:not(.hidden){display:block!important}.panel{background:#20202ddd;border:1px solid var(--line);border-radius:22px;padding:21px;margin-top:18px;text-align:right;box-shadow:0 16px 45px #0003}.field{margin:12px 0}label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}button,input{font:inherit;border-radius:12px;padding:14px;border:0;width:100%}input{background:#11111b;border:1px solid #515166;color:white;text-align:center}button{background:var(--lime);color:#171717;font-weight:850;cursor:pointer}button:disabled{opacity:.5;cursor:wait}button.alt{background:#343446;color:white;border:1px solid #515166}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{font-size:13px;color:var(--muted)}#room{display:block}.roomhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.code{font-size:26px;letter-spacing:5px;color:var(--lime);font-weight:950}.players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.player{background:#292938;border:1px solid #444457;border-radius:13px;padding:12px;text-align:center}.player small{display:block;color:var(--muted);margin-top:4px}.status{font-size:13px;line-height:1.7;border-radius:12px;background:#171722;padding:12px;color:#d9d8e5;margin-top:12px}.status.error{color:#ffc0c0;border:1px solid #754444}.note{font-size:12px;background:#332a1b;border:1px solid #70552d;color:#ffe4a8;border-radius:12px;padding:13px;margin-top:18px;line-height:1.7}.hidden{display:none!important}footer{color:#77768a;font-size:12px;padding:25px}select{font:inherit}video{object-fit:contain}hr{opacity:.8}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:17px}}
 </style>
 </head>
@@ -21,6 +21,25 @@
 <section class="panel hidden" id="room">
 <div class="roomhead"><div><div class="muted">رمز الغرفة — شاركه مع أصحابك</div><div class="code" id="code">------</div></div><button class="alt" style="width:auto" id="copy">نسخ الرمز</button></div>
 <h3>👥 اللاعبين <span class="muted" id="count">1/8</span></h3><div class="players" id="players"></div>
+<div class="panel" style="margin-top:14px;background:#171722">
+<h3>🎬 ساحة الدبلجة</h3>
+<p class="muted">المضيف يضع رابط فيديو مباشر MP4 أو WebM، ويُزامن تشغيله مع الموجودين. كل لاعب يسجل صوته على جهازه.</p>
+<div class="field"><label for="clipUrl">رابط الفيديو المباشر</label><input id="clipUrl" type="url" placeholder="https://example.com/scene.mp4" dir="ltr"></div>
+<button id="loadClip">تحميل المشهد للجميع</button>
+<video id="sceneVideo" controls playsinline style="display:block;width:100%;max-height:360px;background:#050508;border-radius:14px;margin-top:13px"></video>
+<div class="field"><label for="rolePlayer">اختر اللاعب لتوزيع الشخصية (المضيف فقط)</label><select id="rolePlayer" style="width:100%;padding:12px;border-radius:12px;background:#11111b;color:white;border:1px solid #515166"><option value="">اختر لاعباً</option></select></div>
+<div class="grid"><select id="roleName" style="width:100%;padding:12px;border-radius:12px;background:#11111b;color:white;border:1px solid #515166"><option>البطل</option><option>البطلة</option><option>الشرير</option><option>الصديق</option><option>شخصية إضافية</option><option>الراوي</option></select><button id="assignRole">توزيع الشخصية</button></div>
+<hr style="border:0;border-top:1px solid #414154;margin:18px 0">
+<h3>🎙️ تسجيل الدبلجة</h3>
+<p class="muted">ابدأ التسجيل مع تشغيل المشهد، ثم أوقفه واستمع لنسختك. التسجيل محفوظ على جهازك فقط في هذه النسخة.</p>
+<button id="recordBtn">🔴 ابدأ تسجيل صوتي</button>
+<audio id="playRecording" controls style="display:none;width:100%;margin-top:12px"></audio>
+<div class="status" id="recordStatus">لم يبدأ التسجيل بعد.</div>
+<hr style="border:0;border-top:1px solid #414154;margin:18px 0">
+<h3>🏆 التصويت لأفضل دبلجة</h3>
+<div id="voteChoices" class="grid"></div>
+<div class="status" id="voteResults">التصويت يظهر بعد اختيار لاعب.</div>
+</div>
 <div class="grid"><button id="share">مشاركة الدعوة</button><button class="alt" id="leave">مغادرة الغرفة</button></div>
 <div class="status" id="status" role="status">جارٍ الاتصال…</div>
 </section>
@@ -32,7 +51,7 @@
 (()=> {
 const $=id=>document.getElementById(id);
 let peer=null,host=false,roomCode='',myName='',hostConn=null;
-const connections=new Map(),members=new Map();
+const connections=new Map(),members=new Map(),votes=new Map();\nlet mediaRecorder=null,recordedChunks=[],recordingUrl="",clipUrl="";
 const setStatus=(msg,error=false)=>{$('status').textContent=msg;$('status').classList.toggle('error',error)};
 const safeName=()=>($('playerName').value.trim().slice(0,18));
 const makeCode=()=>Math.random().toString(36).slice(2,8).toUpperCase();
@@ -45,15 +64,15 @@ function render(){
 }
 function showRoom(code){$('lobby').classList.add('hidden');$('room').classList.remove('hidden');$('code').textContent=code;}
 function reset(){try{connections.forEach(c=>c.close());}catch(e){}connections.clear();members.clear();if(peer){peer.destroy();peer=null;}hostConn=null;host=false;roomCode='';$('room').classList.add('hidden');$('lobby').classList.remove('hidden');$('joinCode').value='';}
-function broadcast(data,exceptId){connections.forEach((c,id)=>{if(id!==exceptId&&c.open)c.send(data);});}
+function broadcast(data,exceptId){connections.forEach((c,id)=>{if(id!==exceptId&&c.open)c.send(data);});}\nfunction tallyVotes(){const counts={};votes.forEach(target=>{counts[target]=(counts[target]||0)+1;});return counts;}\nfunction renderVotes(){const box=$('voteChoices');if(!box)return;box.innerHTML='';members.forEach((p,id)=>{const b=document.createElement('button');b.className='alt';b.textContent='👍 '+p.name;b.onclick=()=>castVote(id);box.append(b);});const counts=tallyVotes();$('voteResults').textContent=Object.keys(counts).length?'النتائج: '+[...members.entries()].map(([id,p])=>p.name+' '+(counts[id]||0)+' صوت').join(' — '):'التصويت يظهر بعد اختيار لاعب.';}\nfunction castVote(target){if(!members.has(target))return;if(host){votes.set(peer.id,target);broadcast({type:'voteResults',counts:tallyVotes()});renderVotes();}else if(hostConn&&hostConn.open){hostConn.send({type:'vote',target});$('voteResults').textContent='تم إرسال صوتك للمضيف.';}}\nfunction applyClip(url){clipUrl=url;$('sceneVideo').src=url;$('sceneVideo').load();}\nfunction hostSync(action){if(!host)return;broadcast({type:'videoSync',action,time:$('sceneVideo').currentTime,clip:clipUrl});}
 function addGuest(conn,name){
  if(!host)return;
  if(members.size>=8){conn.send({type:'full'});conn.close();return;}
  members.set(conn.peer,{name:name||'لاعب'});connections.set(conn.peer,conn);
- conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,name:p.name})),hostId:peer.id});
+ conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,...p})),hostId:peer.id,clip:clipUrl});
  broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))},conn.peer);
  render();setStatus('اتصل '+(name||'لاعب')+' بالغرفة بنجاح.');
- conn.on('data',data=>{if(data&&data.type==='rename'){members.set(conn.peer,{name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();}});
+ conn.on('data',data=>{if(!data)return;if(data.type==='rename'){members.set(conn.peer,{...members.get(conn.peer),name:String(data.name||'لاعب').slice(0,18)});broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))});render();}else if(data.type==='vote'){votes.set(conn.peer,data.target);const counts=tallyVotes();broadcast({type:'voteResults',counts});renderVotes();}});
  conn.on('close',()=>{members.delete(conn.peer);connections.delete(conn.peer);broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,name:p.name}))});render();setStatus('غادر لاعب الغرفة.');});
 }
 function initPeer(id){
@@ -101,6 +120,10 @@ $('confirmJoin').onclick=async()=>{
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);$('copy').textContent='تم النسخ ✓';}catch(e){setStatus('رمز الغرفة: '+roomCode);}};
 $('share').onclick=async()=>{const invite='https://ujgnhjhh-source.github.io/GODZILLA-DUB/?room='+encodeURIComponent(roomCode);const text='انضم إلى غرفة GODZILLA DUB! افتح الرابط، اكتب اسمك واضغط انضمام: '+invite;try{if(navigator.share)await navigator.share({title:'GODZILLA DUB — دعوة غرفة',text});else{await navigator.clipboard.writeText(text);setStatus('تم نسخ رابط الغرفة الخاص مع الرمز.');}}catch(e){}};
 const inviteCode=new URLSearchParams(window.location.search).get('room');if(inviteCode&&/^[A-Za-z0-9]{6}$/.test(inviteCode)){$('joinCode').value=inviteCode.toUpperCase();$('playerName').focus();$('joinCode').style.borderColor='var(--lime)';$('joinCode').setAttribute('aria-label','رمز الغرفة جاهز من رابط الدعوة');}
+$('loadClip').onclick=()=>{if(!host){setStatus('تحميل المشهد متاح للمضيف فقط.',true);return;}const url=$('clipUrl').value.trim();if(!/^https?:\\/\\//i.test(url)){alert('أدخل رابط فيديو مباشر يبدأ بـ https:// أو http://');return;}applyClip(url);broadcast({type:'clip',url});setStatus('أرسلنا رابط المشهد للاعبين. تأكد أن الرابط يفتح ملف فيديو مباشر.');};
+$('sceneVideo').addEventListener('play',()=>hostSync('play'));$('sceneVideo').addEventListener('pause',()=>hostSync('pause'));$('sceneVideo').addEventListener('seeked',()=>hostSync('seek'));
+$('assignRole').onclick=()=>{if(!host){setStatus('توزيع الشخصيات للمضيف فقط.',true);return;}const id=$('rolePlayer').value,role=$('roleName').value;if(!id){alert('اختر لاعباً أولاً.');return;}members.set(id,{...members.get(id),role});broadcast({type:'roleUpdate',player:id,role});render();setStatus('تم توزيع شخصية '+role+'.');};
+$('recordBtn').onclick=async()=>{if(!mediaRecorder||mediaRecorder.state==='inactive'){try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});if(recordingUrl)URL.revokeObjectURL(recordingUrl);recordingUrl=URL.createObjectURL(blob);$('playRecording').src=recordingUrl;$('playRecording').style.display='block';$('recordStatus').textContent='انتهى التسجيل. استمع لصوتك من المشغل أدناه.';stream.getTracks().forEach(t=>t.stop());};mediaRecorder.start();$('recordBtn').textContent='⏹️ إيقاف التسجيل';$('recordStatus').textContent='جاري تسجيل صوتك…';}catch(e){$('recordStatus').textContent='لم نتمكن من فتح الميكروفون. اسمح للموقع باستخدام الميكروفون وافتحه عبر HTTPS.';}}else{mediaRecorder.stop();$('recordBtn').textContent='🔴 تسجيل مرة أخرى';}};
 $('leave').onclick=()=>reset();
 window.addEventListener('beforeunload',()=>{if(peer)peer.destroy();});
 })();
