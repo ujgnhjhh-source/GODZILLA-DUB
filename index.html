@@ -82,7 +82,7 @@ function hostSync(action){if(!host)return;broadcast({type:'videoSync',action,tim
 function storeRecording(packet){if(!packet||!packet.id||sharedRecordings.has(packet.id)||!packet.bytes)return;sharedRecordings.add(packet.id);const blob=new Blob([packet.bytes],{type:packet.mime||'audio/webm'});const url=URL.createObjectURL(blob);const wrap=document.createElement('div');wrap.className='player';const title=document.createElement('strong');title.textContent='🎙️ '+(packet.name||'لاعب');const audio=document.createElement('audio');audio.controls=true;audio.src=url;audio.style.cssText='width:100%;margin-top:8px';wrap.append(title,audio);$('recordingsList').append(wrap);}
 function addGuest(conn,name){
  if(!host)return;
- if(members.size>=maxPlayers){conn.send({type:'full'});conn.close();return;}
+ if(members.size>=maxPlayers){conn.send({type:'full',maxPlayers});conn.close();return;}
  members.set(conn.peer,{name:name||'لاعب'});connections.set(conn.peer,conn);
  conn.send({type:'welcome',players:[...members.entries()].map(([id,p])=>({id,...p})),hostId:peer.id,clip:clipUrl,clipKind,maxPlayers});
  broadcast({type:'roster',players:[...members.entries()].map(([id,p])=>({id,...p}))},conn.peer);
@@ -127,7 +127,7 @@ $('confirmJoin').onclick=async()=>{
   hostConn.on('open',()=>{hostConn.send({type:'join',name:myName});setStatus('اتصلنا بالمضيف، ننتظر تأكيد دخولك…');});
   hostConn.on('data',data=>{
    if(!data)return;
-   if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى '+maxPlayers+' لاعبين.',true);return;}
+   if(data.type==='full'){clearTimeout(joinTimer);setStatus('الغرفة ممتلئة. الحد الأقصى '+(data.maxPlayers||maxPlayers)+' لاعبين.',true);return;}
    if(data.type==='welcome'){joined=true;clearTimeout(joinTimer);maxPlayers=data.maxPlayers||8;members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();if(data.clip)applyClip(data.clip,data.clipKind);setStatus('انضممت للغرفة بنجاح!');}
    if(data.type==='roster'){members.clear();data.players.forEach(p=>members.set(p.id,{name:p.name,role:p.role||''}));render();}
    if(data.type==='clip'){applyClip(data.url,data.clipKind);setStatus('تم تحميل المشهد من المضيف.');}
