@@ -179,6 +179,25 @@ replaceRequired("packages/web/src/scene-editor/ImportPanel.tsx", [
 
 
 
+// Keep the generated translation object valid when later additions repeat an existing key.
+const i18nPath = path.join(root, "packages/web/src/i18n.tsx");
+const i18nLines = fs.readFileSync(i18nPath, "utf8").split("\n");
+const seenTranslationKeys = new Set();
+let insideTranslations = false;
+const cleanI18nLines = i18nLines.filter((line) => {
+  if (line.startsWith("const translations:")) insideTranslations = true;
+  if (!insideTranslations) return true;
+  const match = line.match(/^\s*("(?:\\.|[^"\\])*")\s*:/);
+  if (match) {
+    const key = JSON.parse(match[1]);
+    if (seenTranslationKeys.has(key)) return false;
+    seenTranslationKeys.add(key);
+  }
+  if (insideTranslations && line.trim() === "}") insideTranslations = false;
+  return true;
+});
+fs.writeFileSync(i18nPath, cleanI18nLines.join("\n"));
+
 // Mobile editor usability improvements for phones and tablets.
 const editorCssPath = path.join(root, "packages/web/src/scene-editor/editor.css");
 fs.appendFileSync(editorCssPath, "\n/* GODZILLA DUB: mobile-first editor layout and touch targets. */\n@media (max-width: 760px) {\n  .dt-editor-page { padding: 12px; border-radius: 14px; }\n  .ed, .ed-launcher { gap: 12px; }\n  .ed-launcher { padding: 8px 0 16px; }\n  .ed-title { font-size: clamp(26px, 7vw, 36px); }\n  .ed-launcher-head { align-items: flex-start; }\n  .ed-privacy-pill { font-size: 11px; }\n  .ed-workspace { padding: 12px; }\n  .ed-dropzone { min-height: 190px; padding: 18px 12px; }\n  .ed-top { flex-wrap: wrap; align-items: stretch; }\n  .ed-titles { flex: 1 1 100%; }\n  .ed-name { width: 100%; max-width: 100%; font-size: 27px; }\n  .ed-source { width: 100%; }\n  .ed-top-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; }\n  .ed-quality { align-items: stretch; width: 100%; margin-top: 0; }\n  .ed-quality-row { flex-wrap: wrap; }\n  .ed-quality-hint { text-align: start; }\n  .ed-stage {\n    display: flex;\n    flex-direction: column;\n    height: auto;\n    min-height: 0;\n    gap: 10px;\n  }\n  .ed-screen { width: 100%; height: clamp(190px, 34vh, 300px); min-height: 190px; flex: none; }\n  .ed-list { min-height: 130px; max-height: 240px; }\n  .ed-list-items { max-height: 190px; overflow-y: auto; -webkit-overflow-scrolling: touch; }\n  .ed-transport { flex-wrap: wrap; gap: 8px; }\n  .ed-message { flex: 1 1 100%; white-space: normal; }\n  .ed-hint { display: none; }\n  .ed-timeline { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 4px; }\n  .ed-track { min-width: 520px; }\n  .ed-ruler, .ed-thumb-strip { min-width: 520px; }\n  .ed-interval-editor { gap: 10px; }\n  .ed-ie-row { flex-wrap: wrap; align-items: center; gap: 8px; }\n  .ed-time { flex: 1 1 120px; min-width: 0; }\n  .ed-time-label { min-width: 0; }\n  .ed-time-input.dt-input { width: 100%; min-width: 0; }\n  .ed-ie-length { margin-inline-start: auto; }\n  .ed-ie-actions { display: flex; flex-wrap: wrap; gap: 6px; }\n  .ed-ie-roles { flex-wrap: wrap; }\n  .ed-role-pick { min-height: 40px; }\n  .ed-zoom { overflow: hidden; }\n  .ed-zoom-handle { width: 20px; height: 42px; margin-top: -21px; }\n  .ed-thumb-marker { width: 30px; height: 24px; }\n  .ed-thumb-strip { height: 24px; }\n  .ed-trim-panel { padding: 12px; }\n  .ed-trim-panel-head, .ed-trim-panel-actions { flex-wrap: wrap; }\n  .ed-proc-card { padding: 14px; }\n  .ed-proc-top, .ed-proc-headline, .ed-proc-footer { flex-wrap: wrap; }\n  .ed-stepper-list { gap: 4px; }\n  .ed-stage-dot { width: 34px; height: 34px; }\n  .ed-stage-label { font-size: 11px; }\n  .ed-url-import { min-width: 0; }\n  .ed-url-import input { min-width: 0; width: 100%; }\n  .ed-url-import form { width: 100%; }\n  .ed-url-import button { min-height: 42px; }\n}\n@media (max-width: 420px) {\n  .dt-editor-page { padding: 9px; }\n  .ed-stage-dot { width: 29px; height: 29px; }\n  .ed-stage-label { font-size: 10px; }\n  .ed-ie-row { align-items: stretch; }\n  .ed-time { flex-basis: calc(50% - 6px); }\n  .ed-time-input.dt-input { font-size: 16px; }\n  .ed-proc-heading { font-size: 20px; }\n  .ed-roles { gap: 6px; }\n}\n@media (pointer: coarse) {\n  .ed-role-delete, .ed-lock, .ed-thumb-marker, .ed-zoom-handle,\n  .ed-interval, .ed-quality-opt, .ed-role-pick {\n    touch-action: manipulation;\n  }\n  .ed-role-delete, .ed-lock { min-width: 40px; min-height: 40px; }\n  .ed-thumb-marker { min-width: 32px; min-height: 28px; }\n}\n");
